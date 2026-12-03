@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三島微光｜水岸生活實驗室</title>
+<style>
+:root{color-scheme:light;--ink:#173c40;--muted:#506466;--paper:#f8fbf7;--accent:#205b50;--line:#d6e4de;--wash:#e9f1ea}*{box-sizing:border-box}body{margin:0;background:#c4e0e2;color:var(--ink);font-family:system-ui,'Microsoft JhengHei',sans-serif;overflow:hidden}canvas{display:block;touch-action:none}button,summary{font:inherit;cursor:pointer}button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--wash);padding:8px 11px;color:#174a40;font-size:.86rem;font-weight:600;pointer-events:auto}button[aria-pressed=true],button.primary,#guide-toggle{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{color:#526562;background:#edf0ed;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #aa5515;outline-offset:3px}canvas:focus-visible{outline-offset:-4px}p{margin:7px 0;line-height:1.65;font-size:.9rem}h1{font-size:1.65rem;line-height:1.2;margin:5px 0}h2{font-size:1.15rem;margin:10px 0 7px}h3{font-size:.95rem;margin:13px 0 5px}summary{font-weight:700;padding:12px 0;min-height:44px;line-height:1.4}details{border-top:1px solid var(--line)}[hidden]{display:none!important}.skip{position:fixed;left:8px;top:-100px;z-index:20;background:white;padding:12px;color:var(--ink)}.skip:focus{top:8px}#ui{position:fixed;inset:0;pointer-events:none;z-index:2;padding:18px;display:flex;flex-direction:column;justify-content:space-between}.panel{pointer-events:auto;background:var(--paper);border:1px solid #fff;border-radius:18px;padding:16px;box-shadow:0 8px 26px #173e4620;overflow-wrap:anywhere}#mainPanel{width:min(340px,100%);max-height:calc(100dvh - 150px);overflow:auto;scrollbar-gutter:stable}.brand,.dialog-head,.guide-head,.mini-status{display:flex;align-items:center;justify-content:space-between;gap:8px}.kicker{font-size:.68rem;font-weight:700;letter-spacing:.13em;color:#35685f}.quiet{background:white}.subtitle,.guide-note{color:var(--muted)}.primary-actions,.tools,.guide-group{display:flex;flex-wrap:wrap;gap:6px}.primary-actions{margin:12px 0}.primary-actions button{flex:1}.mini-status{font-size:.78rem;color:#35685f;margin:10px 0;flex-wrap:wrap}.control-inner{padding-bottom:8px}.control-inner h2{font-size:.85rem;color:#3d5c56;margin-top:12px}.tools button{flex:1 1 auto}#status{align-self:flex-end;pointer-events:none;max-width:330px;font-size:.78rem;line-height:1.55;padding:10px 14px}#viewLabel{font-weight:700}#error{display:none;color:#9a2828}#walkControls{position:fixed;right:18px;bottom:130px;display:grid;grid-template-columns:repeat(3,48px);gap:5px;pointer-events:auto;touch-action:none}#walkControls button{touch-action:none;user-select:none;font-size:1.15rem}#move-forward{grid-column:2}#move-left{grid-column:1;grid-row:2}#move-back{grid-column:2;grid-row:2}#move-right{grid-column:3;grid-row:2}#guidePanel{position:fixed;z-index:5;right:18px;top:18px;width:min(350px,calc(100vw - 36px));max-height:calc(100dvh - 155px);overflow:auto;scrollbar-gutter:stable}#guidePanel progress{width:100%;accent-color:var(--accent);height:12px}.guide-group button{flex:1 1 120px}.guide-answer{display:block;width:100%;text-align:left;margin:5px 0}hr{border:0;border-top:1px solid var(--line);margin:14px 0}#guide-feedback{min-height:1.6em;font-weight:600;color:#235b4c}.guide-pin{position:fixed;z-index:4;transform:translate(-50%,-50%);background:#173e46;color:white;border:1px solid white;box-shadow:0 3px 12px #173a4350;white-space:nowrap;padding:6px 9px;max-width:145px;font-size:.75rem}dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:18px;padding:20px;width:min(490px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 10px 50px #173e4650}dialog::backdrop{background:#16343d99}.steps{padding-left:24px}.steps li{margin:12px 0}.steps p{margin:3px 0}.primary{width:100%;margin-top:10px}#certificate-paper{border:3px double #58877b;background:#fffdf6;margin:12px 0;padding:24px 15px;text-align:center;color:#173c40}.seal{display:grid;place-items:center;border:2px solid #b68b48;color:#926a2f;border-radius:50%;width:64px;height:64px;margin:0 auto 15px;font-weight:700}.certificate-result{font-weight:700;font-size:1.05rem}#certificate-title{font-size:1.55rem}body.guide-active #status{visibility:hidden}body.guide-active #walkControls{right:390px;bottom:18px}
+@media(max-width:760px){#ui{padding:8px}#mainPanel{max-height:46dvh;width:min(340px,100%);padding:10px}h1{font-size:1.35rem}.subtitle{display:none}.panel{border-radius:13px}#status{max-width:250px;padding:8px;font-size:.73rem;align-self:flex-start}#guidePanel{inset:auto 8px 8px;width:auto;max-height:46dvh;padding:12px}body.guide-active #walkControls{right:8px;bottom:calc(46dvh + 18px)}#walkControls{right:8px;bottom:105px}body.guide-active #mainPanel #controls{display:none}body.guide-active #mainPanel .mini-status{margin-bottom:0}.brand{flex-wrap:wrap}.guide-pin{max-width:140px}}
+@media(max-height:470px) and (min-width:761px){#mainPanel,#guidePanel{max-height:calc(100dvh - 24px)}#status{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{body{overflow:visible;background:white}body *{visibility:hidden}#certificate-dialog[open],#certificate-paper,#certificate-paper *{visibility:visible}#certificate-dialog[open]{position:absolute;inset:0;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;background:white}#certificate-paper{margin:10mm auto;padding:20mm 10mm;width:90%;break-inside:avoid}.no-print,dialog::backdrop{display:none!important}}
+/* 玩家設定保持原有可收合版面，表單可用鍵盤操作。 */
+.player-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;padding-bottom:10px}.player-form input:not([type=checkbox]){max-width:100%;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:6px;font:inherit}.player-form .tools,.player-form p{grid-column:1/-1}.player-form input:focus-visible{outline:3px solid #aa5515;outline-offset:2px}body.guide-active #player-controls{display:none}
+
+#harbor-cpu-canvas{position:fixed;inset:0;z-index:0}#boot-note{color:#35685f;font-size:.78rem} #error{overflow-wrap:anywhere}
+#diagnostics{font-size:.79rem;margin-top:9px;overflow-wrap:anywhere}#diag-text{white-space:pre-wrap;font:inherit;background:#edf4ef;padding:8px;border-radius:6px;max-height:190px;overflow:auto}#diag-copy{margin-top:5px}
+/* 數學集章：橘色空心／實心狀態與可使用鍵盤的地圖。 */
+#stamp-progress-row{margin:8px 0;padding:8px 10px;background:#fff3e5;border:1px solid #f0cba2;border-radius:10px;font-size:.83rem;color:#704212}
+#stamp-checks{display:flex;gap:5px;margin:5px 0;flex-wrap:wrap}#stamp-checks span{display:inline-grid;place-items:center;width:29px;height:29px;border:1px solid #d8a56e;border-radius:7px;background:white;font-weight:700}#stamp-checks .done{background:#e8f2e8;color:#245b35;border-color:#82aa8a}
+#stamp-map{position:relative;aspect-ratio: 3/1.45;background:#bddde4;border-radius:9px;overflow:hidden;margin:8px 0}#stamp-map svg{width:100%;height:100%;display:block}#stamp-map .stamp-pin{position:absolute;transform:translate(-50%,-50%)}
+.stamp-pin{display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;border:3px solid #d66a08;border-radius:50%;background:#fff8e9;color:#884007;font-weight:800;box-shadow:0 2px 5px #0004;line-height:1;cursor:pointer}.stamp-pin.done{background:#ec790d;border-color:#a44900;color:white}.stamp-pin:focus-visible{outline:3px solid #184b68;outline-offset:3px}.stamp-pin[hidden]{display:none!important}.stamp-world{position:fixed;z-index:6;transform:translate(-50%,-50%);width:39px;height:39px}.stamp-world[hidden]{display:none!important}
+#stamp-dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#stamp-options{display:grid;gap:8px}#stamp-options button{text-align:left;padding:10px 12px;min-height:44px}#stamp-options button.wrong{background:#fff0ef;border-color:#b33d33;color:#9a231e}#stamp-options button.right{background:#e6f3e7;border-color:#428453;color:#245b35}#stamp-feedback{min-height:2em;font-weight:700}#stamp-feedback.wrong{color:#a32e26}#stamp-feedback.right{color:#245b35}#stamp-complete{font-weight:700;color:#245b35;margin:6px 0}#stamp-map-panel summary{cursor:pointer;font-weight:700}#stamp-map-panel p{font-size:.78rem;margin:5px 0}#stamp-reset{font-size:.75rem;padding:4px 8px;min-height:30px}
+/* 玩家探索 HUD：保留場景空間，觸控方向鍵與互動鍵可直接使用。 */
+#explore-start{background:#205b50;color:#fff;font-weight:800;width:100%;margin:4px 0 8px;padding:10px 12px}#explore-hud{position:fixed;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);width:min(410px,calc(100vw - 24px));background:#f8fbf7ed;border:1px solid #bed3c7;border-radius:16px;padding:12px 15px;box-shadow:0 4px 20px #173c4025;pointer-events:auto;text-align:center}#explore-hud strong{display:block;font-size:1rem}#explore-hud p{margin:4px 0;font-size:.83rem}#explore-hud .tools{justify-content:center}#explore-interact:not(:disabled){background:#a95008;color:white}#walkControls{z-index:6;right:18px;bottom:140px}#walkControls button{min-height:48px;background:#f8fbf7ed;box-shadow:0 3px 8px #173c4022}body.explore-active #status{display:none}#explore-hud[hidden]{display:none}body.explore-active #mainPanel{max-height:65dvh}#view-follow[aria-pressed=true]{background:#205b50;color:white}@media(max-width:760px){body.explore-active #mainPanel{max-height:39dvh;width:min(290px,100%)}#explore-hud{bottom:10px;padding:8px 10px}#walkControls{bottom:155px;right:10px;grid-template-columns:repeat(3,44px)}#walkControls button{min-height:44px}#explore-hud p{font-size:.75rem}} 
+</style></head>
+<body><a class="skip" href="#guide-toggle">跳至學習導覽</a><div id="ui"><section class="panel" id="mainPanel" aria-label="城市控制台"><div class="brand"><div><div class="kicker">WATERFRONT / CITY EXPLORER</div><h1>三島微光</h1></div><button id="help-open" class="quiet" aria-label="開啟操作教學">操作教學</button></div><p class="subtitle">水岸生活實驗室 · 探索永續城市</p><div class="primary-actions"><button id="guide-toggle" aria-expanded="false" aria-controls="guidePanel">探索學習</button><button id="pause" aria-pressed="false">暫停</button></div><div class="mini-status"><span id="period">白晝 12:00</span><span id="mini-progress">學習 0/9</span></div><button id="explore-start" type="button">開始角色探索</button><section id="stamp-progress-row" aria-label="數學集章進度"><strong>數學集章 <span id="stamp-count">0/5</span></strong><div id="stamp-checks" aria-label="五個集章點完成狀態"></div><p id="stamp-complete" role="status" hidden>✓ 恭喜！五道數學題全部答對，集章完成！</p><details id="stamp-map-panel" open><summary>集章地圖（點擊橘色圓圈）</summary><div id="stamp-map"><svg viewBox="0 0 360 174" aria-hidden="true"><rect width="360" height="174" fill="#bddde4"/><g fill="#e4dfcd" stroke="#a7a891" stroke-width="2"><rect x="15" y="20" width="100" height="134" rx="5"/><rect x="130" y="20" width="100" height="134" rx="5"/><rect x="245" y="20" width="100" height="134" rx="5"/></g><g fill="#a6c1a1"><rect x="22" y="27" width="86" height="38" rx="4"/><rect x="22" y="109" width="86" height="38" rx="4"/></g><g fill="#dac29c"><rect x="137" y="27" width="86" height="38" rx="4"/><rect x="137" y="109" width="86" height="38" rx="4"/></g><g fill="#baa8d0"><rect x="252" y="27" width="86" height="38" rx="4"/><rect x="252" y="109" width="86" height="38" rx="4"/></g><path d="M15 87H345" stroke="#64777d" stroke-width="23"/><path d="M15 87H345" stroke="#f6cf7a" stroke-width="2" stroke-dasharray="6 5"/><g text-anchor="middle" font-size="12" fill="#263e42"><text x="65" y="15">森活島</text><text x="180" y="15">樂活島</text><text x="295" y="15">藝文島</text></g></svg></div><p>空心：未答對　實心：已答對。無法開啟 3D 時仍可在此集章。</p><button id="stamp-reset" type="button">重置集章</button></details></section><details id="controls"><summary>場景與視角設定</summary><div class="control-inner"><h2>光影時段</h2><div class="tools" role="group" aria-label="時段控制"><button id="sunrise" aria-pressed="false">日出</button><button id="day" aria-pressed="true">白晝</button><button id="sunset" aria-pressed="false">黃昏</button><button id="night" aria-pressed="false">夜晚</button><button id="auto" aria-pressed="false">自動循環</button></div><h2>探索視角</h2><div class="tools" role="group" aria-label="攝影機模式"><button id="view-overview" aria-pressed="true">全景</button><button id="view-forest" aria-pressed="false">森活島</button><button id="view-living" aria-pressed="false">樂活島</button><button id="view-art" aria-pressed="false">藝文島</button><button id="view-top" aria-pressed="false">俯瞰</button><button id="view-cinema" aria-pressed="false">電影運鏡</button><button id="view-follow" aria-pressed="false">角色跟隨</button><button id="view-walk" aria-pressed="false">第一人稱</button></div><h2>精細操作</h2><div class="tools" role="group" aria-label="旋轉與縮放"><button id="turn-left" aria-label="向左旋轉">左轉</button><button id="turn-right" aria-label="向右旋轉">右轉</button><button id="tilt-up" aria-label="向上旋轉">上看</button><button id="tilt-down" aria-label="向下旋轉">下看</button><button id="zoom-in">放大</button><button id="zoom-out">縮小</button></div><div class="tools"><button id="reset">重設視角</button><button id="routes" aria-pressed="false">交通路線</button><button id="reduce-motion" aria-pressed="false">減少動態</button></div></div></details><details id="player-controls"><summary>額外特色｜自訂玩家</summary><div class="player-form"><label for="player-name">暱稱</label><input id="player-name" maxlength="20" value="探索者"><label for="player-shirt">上衣顏色</label><input id="player-shirt" type="color" value="#548d9b"><label for="player-hair">頭髮顏色</label><input id="player-hair" type="color" value="#4d382a"><label><input type="checkbox" id="player-hat">戴帽子</label><label><input type="checkbox" id="player-pack">背背包</label><label><input type="checkbox" id="player-pet">帶寵物</label><div class="tools"><button id="player-apply">套用角色</button><button id="player-toggle" aria-pressed="false">玩家模式</button></div><p>角色跟隨模式：WASD／方向鍵、觸控方向鍵或點擊空地移動；拖曳轉向，靠近集章按 E。亦可使用島嶼目的地按鈕。</p><div class="tools"><button id="player-forest">前往森活島</button><button id="player-living">前往樂活島</button><button id="player-art">前往藝文島</button></div><p id="player-status" role="status" aria-live="polite">設定外觀後開始。</p></div></details><p id="boot-note" role="status">正在載入 3D 場景與函式庫…</p><p id="error" role="alert">函式庫載入或 WebGL 初始化失敗，請檢查網路與瀏覽器設定。</p><button id="retry-scene" hidden>重新載入 3D 場景</button><details id="diagnostics" hidden><summary>顯示詳細錯誤（請截圖或複製）</summary><pre id="diag-text"></pre><button id="diag-copy" type="button">複製診斷結果</button><p id="diag-copy-status" role="status"></p></details></section><div id="walkControls" hidden role="group" aria-label="第一人稱移動"><button id="move-forward" aria-label="前進">↑</button><button id="move-left" aria-label="左移">←</button><button id="move-back" aria-label="後退">↓</button><button id="move-right" aria-label="右移">→</button></div><section class="panel" id="status" aria-label="場景狀態"><span id="viewLabel">全景</span> · <span id="gestureHelp">左／右鍵或單指拖曳 · 滾輪／雙指捏合縮放</span><br>3 輛自行車 · 5 位行人<br>動態水面 · 微風植栽 · 森活噴泉<br><span id="routeLegend" hidden>青色：自行車｜金色：步行<br></span><span id="fov">視角 50°</span> · <span id="clock">場景運行中</span></section></div>
+<section id="explore-hud" hidden aria-label="玩家探索操作"><strong id="explore-location">森活島 · 探索者</strong><p id="explore-hint">WASD／方向鍵移動 · 拖曳旋轉 · E 互動</p><div class="tools"><button id="explore-interact" disabled>靠近集章點</button><button id="explore-next">前往下一站</button><button id="explore-overview">全景地圖</button></div></section><button class="guide-pin" id="pin-forest-pool" hidden>循環水景</button><button class="guide-pin" id="pin-forest-trees" hidden>城市小樹林</button><button class="guide-pin" id="pin-living-street" hidden>生活街屋</button><button class="guide-pin" id="pin-living-bridge" hidden>低碳通行橋</button><button class="guide-pin" id="pin-art-ring" hidden>環形公共藝術</button><button class="guide-pin" id="pin-art-plaza" hidden>共享藝文廣場</button><section id="guidePanel" class="panel" hidden aria-label="三島探索學習"><div class="guide-head"><div class="kicker">DISCOVER / LEARN</div><button id="guide-close" aria-label="關閉導覽">關閉</button></div><h2>三島探索手冊</h2><p id="guide-count"></p><progress id="guide-progress" max="9" value="0" aria-label="探索與問答進度"></progress><p id="guide-summary"></p><details id="landmark-list" open><summary>六個學習地標</summary><h3>森活島</h3><div class="guide-group"><button id="site-forest-pool" aria-pressed="false">循環水景</button><button id="site-forest-trees" aria-pressed="false">城市小樹林</button></div><h3>樂活島</h3><div class="guide-group"><button id="site-living-street" aria-pressed="false">生活街屋</button><button id="site-living-bridge" aria-pressed="false">低碳通行橋</button></div><h3>藝文島</h3><div class="guide-group"><button id="site-art-ring" aria-pressed="false">環形公共藝術</button><button id="site-art-plaza" aria-pressed="false">共享藝文廣場</button></div></details><hr><p class="kicker" id="guide-island"></p><h2 id="guide-title"></h2><h3>觀察場景</h3><p id="guide-observe"></p><h3>永續城市知識</h3><p id="guide-knowledge"></p><h3>探索任務</h3><p id="guide-task"></p><div class="guide-group"><button id="guide-focus">定位至島嶼</button><button id="guide-visit">完成觀察，記錄地標</button></div><hr><h3>本島挑戰</h3><p id="guide-lock"></p><div id="guide-quiz" hidden><p id="guide-question"></p><button class="guide-answer" id="guide-answer-0"></button><button class="guide-answer" id="guide-answer-1"></button><button class="guide-answer" id="guide-answer-2"></button></div><p id="guide-feedback" role="status" aria-live="polite"></p><hr><p class="guide-note" id="guide-storage"></p><div class="guide-group"><button id="certificate-open" disabled>學習完成證書</button><button id="guide-reset">重新探索</button></div><p class="guide-note">完成六個地標及三題問答後解鎖證書。</p></section>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><span class="kicker">WELCOME / EXPLORE</span><button id="help-close" class="quiet" autofocus>關閉</button></div><h2 id="help-title">歡迎來到三島微光</h2><p>這是一個探索永續城市的互動教材。新增五個數學集章點，點擊橘色圓圈即可作答；原有永續導覽仍可使用。</p><ol class="steps"><li><strong>觀察城市</strong><p>拖曳畫面旋轉，滾輪或雙指縮放；也可透過「場景與視角設定」中的按鈕操作。</p></li><li><strong>探索學習</strong><p>選擇地標、閱讀知識、完成觀察；每島兩個地標解鎖一題問答。</p></li><li><strong>完成旅程</strong><p>六個地標與三題問答完成後，可列印學習完成紀念證書。</p></li></ol><p>鍵盤：Tab 移動焦點、Enter 或空白鍵操作按鈕；第一人稱畫布使用 WASD／方向鍵移動。Esc 關閉此視窗。</p><p>若對動態畫面敏感，可使用「減少動態」或「暫停」。</p><button id="help-start" class="primary">開始探索</button></dialog>
+<dialog id="certificate-dialog" aria-labelledby="certificate-title"><div class="dialog-head no-print"><span class="kicker">COMPLETION / RECORD</span><button id="certificate-close" class="quiet" autofocus>關閉</button></div><article id="certificate-paper"><div class="seal" aria-hidden="true">三島</div><p class="kicker">WATERFRONT CITY EXPLORER</p><h2 id="certificate-title">學習完成紀念證書</h2><p>三島微光｜水岸生活實驗室</p><p class="certificate-result">6 個地標 · 3 道知識挑戰</p><p>已完成本教材的自主探索及互動問答。</p><p id="certificate-date"></p><p class="guide-note">此為教材內自主學習紀念，非官方學分、時數或能力認證。</p></article><button id="certificate-print" class="primary no-print">列印／另存 PDF</button></dialog>
+
+<dialog id="stamp-dialog" aria-labelledby="stamp-title"><div class="dialog-head"><span class="kicker">MATH / STAMP QUEST</span><button id="stamp-close" type="button">關閉</button></div><h2 id="stamp-title">數學集章</h2><p id="stamp-question"></p><div id="stamp-options" role="group" aria-label="四個答案選項"></div><p id="stamp-feedback" aria-live="polite" role="status"></p><button id="stamp-back" type="button" hidden>返回地圖</button></dialog><div id="stamp-world-pins" aria-label="3D 集章地標"></div>
+<!-- scene.js：原始模組內嵌，避免漏傳檔案 -->
+<script>
+// Three.js 場景模組：三島、橋梁、植栽、燈光與交通動畫。
+let scene,camera,renderer,sun,ambient,water; const walkers=[],ripples=[],lamps=[],nightLights=[]; const windPlants=[],fountains=[]; let floatingLeaves, natureDummy; const WATER_BASE=-.475; const waterUniforms={}; let routeOverlay; const windows=[],bridgeLamps=[]; let lightCurrent,lightStart,lightTarget,lightProgress=1,lightAuto=false,lightPhase=0; // 設定宣告共用狀態與設定所需參數。
+const palette={sand:0xe6dfcc,road:0x56686f,green:0x85b49b,purple:0xb4a4ce,yellow:0xeab94f,ink:0x354e55}; // 設定宣告共用狀態與設定所需參數。
+// 第九階段：共用不可變幾何及靜態材質；會變色或改透明度的材質保持獨立。
+const geometryCache=new Map(),materialCache=new Map(); // 設定宣告共用狀態與設定所需參數。
+function cachedGeometry(type,args){const key=type+':'+args.join(',');if(!geometryCache.has(key))geometryCache.set(key,new THREE[type](...args));return geometryCache.get(key);} // 共用幾何。
+function cachedMaterial(color,opts){const keys=Object.keys(opts);if(keys.some(k=>k!=='flatShading'))return new THREE.MeshStandardMaterial({color,...opts});const key=color+':'+Boolean(opts.flatShading);if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color,...opts}));return materialCache.get(key);} // 共用靜態材質。
+function model(geo,color,x,y,z,parent=scene,opts={}){const m=new THREE.Mesh(geo,cachedMaterial(color,opts));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;} // 建立網格。
+function box(w,h,d,c,x,y,z,p=scene,o={}){return model(cachedGeometry('BoxGeometry',[w,h,d]),c,x,y,z,p,o);} // 建立方塊。
+function cyl(r1,r2,h,c,x,y,z,p=scene,o={}){return model(cachedGeometry('CylinderGeometry',[r1,r2,h,10]),c,x,y,z,p,o);} // 建立圓柱。
+function orb(r,c,x,y,z,p=scene,o={}){return model(cachedGeometry('IcosahedronGeometry',[r,0]),c,x,y,z,p,{flatShading:true,...o});} // 建立多面體球。
+// 自動品質分級為保守估計，不代表實測效能；保留全部模型、動畫與光影。
+function qualityProfile(w,h,cores,memory){const low=Math.min(w,h)<=600||(Number.isFinite(cores)&&cores<=4)||(Number.isFinite(memory)&&memory<=4);return low?{low:true,dpr:1,pixels:1000000,shadow:1024,waterX:80,waterY:72,fps:30}:{low:false,dpr:1.5,pixels:2500000,shadow:2048,waterX:160,waterY:144,fps:60};} // 設定裝置品質。
+let sceneQuality; // 設定設定裝置品質所需參數。
+function renderPixelRatio(w,h,dpr,q){return Math.min(Math.max(.1,dpr||1),q.dpr,Math.sqrt(q.pixels/Math.max(1,w*h)));} // 限制像素預算。
+function sizeRenderer(){renderer.setPixelRatio(renderPixelRatio(innerWidth,innerHeight,devicePixelRatio,sceneQuality));renderer.setSize(innerWidth,innerHeight);} // 更新渲染尺寸。
+// 低多邊形樹：圓柱樹幹加三顆不同大小的球體。
+function tree(x,z,purple=false){ // 建立樹木。
+  if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,2.05,2.05); // 玩家避開樹幹及樹冠。
+  cyl(.15,.23,1.6,0x8b684f,x,1.1,z); // 樹幹固定，樹冠以樹幹頂部為轉軸。
+  const colors=purple?[0x9978c8,0xc5a3df,0xb296dc]:[0x5b9668,0x79b77d,0x98c58c]; // 設定建立樹木所需參數。
+  const crown=new THREE.Group();crown.position.set(x,1.89,z);scene.add(crown); // 設定建立樹木所需參數。
+  orb(.95,colors[0],0,.23,0,crown);orb(.67,colors[1],-.55,.69,.13,crown);orb(.50,colors[2],.48,.85,-.18,crown); // 建立樹木。
+  windPlants.push({g:crown,phase:x*.23+z*.37,strength:.065}); // 建立樹木。
+} // 結束目前區塊。
+// 公園長椅，包含木質椅面、椅背與支架。
+function bench(x,z){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,1.8,.75);for(const a of [-.65,.65])box(.13,.55,.6,palette.ink,x+a,.56,z);box(1.7,.15,.62,0xb98459,x,.86,z);box(1.7,.45,.12,0xb98459,x,1.12,z-.28);} // 建立長椅。
+// 路燈在夜間會點亮，燈泡使用自發光材質。
+function lamp(x,z){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,.25,.25);cyl(.065,.11,2.9,palette.ink,x,1.75,z);box(.62,.08,.08,palette.ink,x+.25,3.15,z);const bulb=box(.38,.16,.36,0xffe9a5,x+.48,3.05,z,scene,{emissive:0xffc467,emissiveIntensity:0});lamps.push(bulb);} // 建立路燈。
+// 平台側面繪製黃黑斜紋：在正反側各配置斜向色帶。
+function hazard(x,z){ // 以貼圖呈現整齊的黃黑斜紋，避免斜條伸出平台。
+  if(!hazard.texture){ // 三座島共用一張紋理。
+    const cv=document.createElement('canvas');cv.width=128;cv.height=128; // 建立可重複的圖樣。
+    const c=cv.getContext('2d');c.fillStyle='#262626';c.fillRect(0,0,128,128); // 深色底。
+    c.strokeStyle='#eab94f';c.lineWidth=34; // 黃色斜紋。
+    for(let i=-128;i<256;i+=64){c.beginPath();c.moveTo(i,128);c.lineTo(i+90,0);c.stroke();} // 繪製條紋。
+    const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.repeat.set(20,1);t.colorSpace=THREE.SRGBColorSpace;hazard.texture=t; // 橫向重複。
+  } // 紋理初始化結束。
+  for(let k=0;k<4;k++){ // 四個側面使用一致的條紋。
+    const angle=k*Math.PI/2;const m=new THREE.Mesh(cachedGeometry('PlaneGeometry',[20,.35]),new THREE.MeshStandardMaterial({map:hazard.texture})); // 建立側面。
+    m.rotation.y=angle;m.position.set(x+Math.sin(angle)*10.01,-.06,z+Math.cos(angle)*10.01);scene.add(m); // 放置在平台側面。
+  } // 側面完成。
+} // 黃黑斜紋完成。
+// 兩座橋以黃色欄杆串接平台，保留中央通行空間。
+function bridge(x){ // 橋梁延續島上道路與公共設施的配色。
+  box(4.4,.46,7.35,0xb5a38a,x,.11,0); // 基礎橋面。
+  box(4.2,.04,3.8,palette.road,x,.36,0); // 中央通道與島上道路銜接。
+  for(const z of [-3.62,3.62]){ // 兩側黃色欄杆。
+    for(let a=-2;a<=2;a+=.5)box(.09,.88,.09,palette.yellow,x+a,.69,z); // 欄杆立柱。
+    for(const y of [.62,1.12])box(4.35,.09,.09,palette.yellow,x,y,z); // 橫向欄杆。
+    box(4.3,.06,.12,0xdac7a4,x,.38,z); // 步道邊界。
+  } // 欄杆完成。
+  for(const side of [-1,1]){box(4.5,.05,1.65,0xd9cbb3,x,.36,side*2.85);box(4.5,.035,.10,0xf4ead5,x,.39,side*1.97);} // 橋上延續獨立人行道。
+  for(const a of [-1.3,0,1.3])box(.65,.025,.08,0xffdc79,x+a,.395,0); // 延續道路分隔線。
+} // 橋梁完成。
+// 依島嶼主題建造特色建物與公共空間。
+function pavilion(x,z,color){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,4.4,3.3);for(const a of [-1.8,1.8])for(const b of [-1.3,1.3])cyl(.12,.16,2.5,0xf4ead5,x+a,1.55,z+b);box(4.4,.18,3.3,color,x,2.92,z);box(4.1,.14,3,0xf4ead5,x,.38,z);} // 建立休憩亭。
+function building(x,z,w,h,d,c){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,w+.28,d+.75); // 統一街屋比例，增加屋頂、門窗及遮陽棚。
+  box(w,h,d,c,x,h/2+.39,z); // 主體牆面。
+  box(w+.28,.18,d+.28,0x637e80,x,h+.47,z); // 深青色屋頂。
+  box(w+.14,.12,d+.14,0xe9e1cf,x,.45,z); // 建築基座。
+  box(.75,1.02,.055,0x546b73,x,.93,z+d/2+.035); // 入口。
+  box(1.45,.10,.70,0xeab94f,x,1.57,z+d/2+.32); // 入口遮陽棚。
+  for(let y=1.95;y<h-.12;y+=.8){ // 依樓層配置窗戶。
+    for(let a=-w/2+.48;a<w/2-.22;a+=.8){box(.47,.48,.045,0xe9e1cf,x+a,y,z+d/2+.026);glazedWindow(.34,.36,.055,x+a,y,z+d/2+.043);} // 窗框與玻璃。
+  } // 樓層窗戶完成。
+  for(let a=-d/2+.6;a<d/2-.2;a+=.9)glazedWindow(.045,.46,.42,x+w/2+.025,Math.min(2.1,h-.4),z+a); // 側面採光窗。
+} // 街屋完成。
+// 窗玻璃共享設計語彙，利用自發光模擬室內暖光。
+function glazedWindow(w,h,d,x,y,z){const m=box(w,h,d,0x8fbcc3,x,y,z,scene,{emissive:0xffbd69,emissiveIntensity:0});windows.push(m);return m;} // 建立發光窗戶。
+function paving(x,z,w,d,color=0xd9cbb3){ // 公共空間鋪面。
+  box(w,.045,d,color,x,.40,z); // 與島面保持細小高度差。
+} // 鋪面完成。
+function planter(x,z,purple=false){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,1.65,1.05); // 小型花圃，以相同石材收邊。
+  box(1.65,.24,1.05,0xc4b69d,x,.49,z); // 石材花槽。
+  box(1.46,.03,.86,0x758e70,x,.625,z); // 土壤及地被。
+  for(let i=-1;i<=1;i++){ // 逐一處理建立發光窗戶的項目。
+    const g=new THREE.Group();g.position.set(x+i*.44,.65,z);scene.add(g); // 設定建立發光窗戶所需參數。
+    orb(.28,purple?0xb5a0d4:0x79a98a,0,.18,0,g); // 建立發光窗戶。
+    windPlants.push({g,phase:x*.23+z*.37+i*.8,strength:.095}); // 建立發光窗戶。
+  } // 花圃植栽使用較輕盈的微風動畫。
+} // 花圃完成。
+function deckRail(x,z,w){ // 水岸後方低欄杆，保留主要入口。
+  for(let i=-w/2;i<=w/2;i+=1.1)box(.10,.65,.10,0x5f7479,x+i,.69,z); // 支柱。
+  box(w,.085,.10,0x5f7479,x,1.02,z); // 上方扶手。
+} // 水岸欄杆完成。
+function fountain(x,z){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,3,3); // 森活島的低矮水景。
+  cyl(1.38,1.50,.22,0xc3b49c,x,.52,z); // 石材池緣。
+  cyl(1.18,1.18,.045,0x78b6c5,x,.65,z); // 池水。
+  cyl(.17,.31,.72,0xe5d9c1,x,.92,z); // 中央噴泉柱。
+  orb(.13,0xa8d8df,x,1.42,z); // 中央出水口。
+  makeFountainEffects(x,z); // 共用粒子模型，避免每幀建立或刪除物件。
+} // 水景完成。
+function artPiece(x,z){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x,z,3.7,3.7); // 藝文島的幾何地標。
+  cyl(1.85,1.85,.20,0xd9cbb3,x,.49,z); // 圓形基座。
+  const ring=model(cachedGeometry('TorusGeometry',[1.04,.13,8,32]),0x8f79b4,x,2.05,z);ring.rotation.y=.25; // 紫色環形雕塑。
+  const gem=orb(.65,0xd8b85f,x,2.06,z);gem.rotation.y=.35; // 金色多面體。
+  cyl(.19,.38,.80,0x627b80,x,.98,z); // 支撐柱。
+} // 公共藝術完成。
+function sign(text,x,z,color){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffffff';ctx.font='bold 54px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;const board=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));board.rotation.x=-Math.PI/2;board.position.set(x,.435,z);scene.add(board);} // 建立文字貼圖。
+// 交通動畫：以圓角閉合路徑取代端點瞬間掉頭。
+// 路徑以實際距離取樣，直線與圓弧共用恆定速度及連續切線。
+function capsuleRoute(left,right,center,radius){ // 計算閉合交通路徑。
+  const straight=right-left,arc=Math.PI*radius,total=2*(straight+arc); // 設定計算閉合交通路徑所需參數。
+  return {total,at(distance){ // 回傳計算閉合交通路徑結果。
+    let d=((distance%total)+total)%total; // 設定計算閉合交通路徑所需參數。
+    if(d<straight)return {x:left+d,z:center-radius,heading:0}; // 判斷計算閉合交通路徑的條件。
+    d-=straight; // 計算閉合交通路徑。
+    if(d<arc){const a=-Math.PI/2+d/radius;return {x:right+radius*Math.cos(a),z:center+radius*Math.sin(a),heading:a+Math.PI/2};} // 判斷計算閉合交通路徑的條件。
+    d-=arc; // 計算閉合交通路徑。
+    if(d<straight)return {x:right-d,z:center+radius,heading:Math.PI}; // 判斷計算閉合交通路徑的條件。
+    d-=straight;const a=Math.PI/2+d/radius;return {x:left+radius*Math.cos(a),z:center+radius*Math.sin(a),heading:a+Math.PI/2}; // 計算閉合交通路徑。
+  }}; // 計算閉合交通路徑。
+} // 結束目前區塊。
+// 讓肢體與車架沿兩個端點連接；圓柱長度由比例調整。
+function limb(parent,color,width){return cyl(width,width,1,color,0,0,0,parent);} // 建立肢體。
+function connect(m,ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az;const len=Math.hypot(dx,dy,dz);m.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);m.scale.y=len;m.rotation.z=-Math.atan2(dx,dy);} // 計算肢體方向長度。
+function person(color,cycle=false){ // 組裝交通模型。
+  const g=new THREE.Group();scene.add(g);const body=new THREE.Group();g.add(body); // 設定組裝交通模型所需參數。
+  const skin=0xe8bd98,pants=0x394e5e,shoe=0x33434b,legs=[],arms=[],wheels=[],pedals=[]; // 設定組裝交通模型所需參數。
+  if(cycle){ // 判斷組裝交通模型的條件。
+    // 車輪具有輪圈、六根輻條與輪軸，整組繞 Z 軸旋轉。
+    for(const x of [-.56,.56]){const w=new THREE.Group();w.position.set(x,.32,0);g.add(w);model(cachedGeometry('TorusGeometry',[.29,.037,8,24]),palette.ink,0,0,0,w);for(let i=0;i<6;i++){const a=i*Math.PI/3;const spoke=box(.24,.012,.014,0xb8c9cb,Math.cos(a)*.13,Math.sin(a)*.13,0,w);spoke.rotation.z=a;}cyl(.04,.04,.10,0xb8c9cb,0,0,0,w).rotation.x=Math.PI/2;wheels.push(w);} // 逐一處理組裝交通模型的項目。
+    // 三角車架、座墊、把手及踏板。
+    for(const [ax,ay,bx,by] of [[-.56,.32,-.14,.77],[-.14,.77,.41,.67],[.41,.67,.03,.39],[.03,.39,-.56,.32],[-.14,.77,.03,.39],[.41,.67,.56,.32]]){connect(limb(g,0x49a7a3,.037),ax,ay,0,bx,by,0);} // 逐一處理組裝交通模型的項目。
+    box(.28,.07,.17,palette.ink,-.14,.81,0,g);box(.08,.06,.43,palette.ink,.43,.84,0,g); // 組裝交通模型。
+    for(const z of [-.15,.15])pedals.push(box(.18,.05,.13,0x667c80,0,0,z,g)); // 逐一處理組裝交通模型的項目。
+  } // 結束目前區塊。
+  const hip=cycle?.89:.51,shoulder=cycle?1.19:.84; // 設定組裝交通模型所需參數。
+  const torso=cyl(.15,.19,.36,color,cycle?-.03:0,(hip+shoulder)/2,0,body);if(cycle)torso.rotation.z=-.34; // 設定組裝交通模型所需參數。
+  orb(.14,skin,cycle?.12:0,shoulder+.20,0,body);orb(.148,cycle?color:0x54483e,cycle?.12:0,shoulder+.27,0,body); // 組裝交通模型。
+  for(const z of [-.115,.115]){ // 逐一處理組裝交通模型的項目。
+    legs.push({upper:limb(body,pants,.065),lower:limb(body,pants,.052),foot:box(.19,.07,.12,shoe,0,0,z,body),z}); // 組裝交通模型。
+    arms.push({upper:limb(body,color,.051),lower:limb(body,skin,.043),z:z*1.52}); // 組裝交通模型。
+  } // 結束目前區塊。
+  return {g,body,legs,arms,wheels,pedals,cycle}; // 回傳組裝交通模型結果。
+} // 結束目前區塊。
+// 二節腿部逆向幾何：腳落在踏板或步態目標位置，膝蓋自然朝前。
+function bendLeg(leg,hx,hy,fx,fy,l1,l2){const dx=fx-hx,dy=fy-hy,d=Math.max(.001,Math.hypot(dx,dy)),safe=Math.min(d,l1+l2-.0001),along=(l1*l1-l2*l2+safe*safe)/(2*safe),offset=Math.sqrt(Math.max(0,l1*l1-along*along));const ux=dx/d,uy=dy/d,kx=hx+ux*along-uy*offset,ky=hy+uy*along+ux*offset;connect(leg.upper,hx,hy,leg.z,kx,ky,leg.z);connect(leg.lower,kx,ky,leg.z,fx,fy,leg.z);leg.foot.position.set(fx+.045,fy-.025,leg.z);} // 計算膝部及腳的位置。
+function addTraveler(color,cycle,route,speed,phase){walkers.push({...person(color,cycle),route,speed,phase});} // 設定交通角色。
+function animateTraveler(p,t){ // 更新交通角色姿態。
+  const d=t*p.speed+p.phase,pos=p.route.at(d);p.g.position.set(pos.x,.39,pos.z);p.g.rotation.y=-pos.heading; // 設定更新交通角色姿態所需參數。
+  if(p.cycle){ // 判斷更新交通角色姿態的條件。
+    // 車輪角度=行駛距離/半徑；踏板和雙腿保持半圈相位差。
+    for(const wheel of p.wheels)wheel.rotation.z=-d/.29; // 逐一處理更新交通角色姿態的項目。
+    for(let i=0;i<2;i++){const a=-d*3.2+i*Math.PI,fx=.03+.13*Math.cos(a),fy=.40+.13*Math.sin(a);p.pedals[i].position.set(fx,fy-.04,p.legs[i].z);bendLeg(p.legs[i],-.14,.89,fx,fy+.03,.34,.35);const arm=p.arms[i];connect(arm.upper,.055,1.18,arm.z,.28,1.04,arm.z);connect(arm.lower,.28,1.04,arm.z,.43,.86,arm.z);} // 逐一處理更新交通角色姿態的項目。
+  }else{ // 更新交通角色姿態。
+    // 步長與行走距離連動，交替抬腳及擺臂，避免原地滑步。
+    const a=d*2*Math.PI/.95;const bob=.025*(1-Math.cos(2*a));p.body.position.y=bob; // 設定更新交通角色姿態所需參數。
+    for(let i=0;i<2;i++){const q=a+i*Math.PI,fx=.22*Math.sin(q),fy=.055+.15*Math.max(0,Math.cos(q))-bob;bendLeg(p.legs[i],0,.51,fx,fy,.29,.29);const arm=p.arms[i],ex=-.14*Math.sin(q);connect(arm.upper,0,.83,arm.z,ex,.65,arm.z);connect(arm.lower,ex,.65,arm.z,ex-.04,.48,arm.z);} // 逐一處理更新交通角色姿態的項目。
+  } // 結束目前區塊。
+} // 結束目前區塊。
+// 可選擇顯示三條實際交通路線，便於觀察分流及圓角掉頭。
+function showTrafficRoutes(visible){if(routeOverlay)routeOverlay.visible=visible;} // 切換路線顯示。
+function addRouteGuide(route,color){for(let d=0;d<route.total;d+=1.65){const p=route.at(d);const mark=box(.76,.018,.075,color,p.x,.43,p.z,routeOverlay,{emissive:color,emissiveIntensity:.35});mark.rotation.y=-p.heading;mark.castShadow=false;mark.receiveShadow=false;}} // 建立路線提示。
+// 優先保留正常畫質，建立失敗才改用低負載 WebGL 設定。
+let harborRenderMode='尚未建立';
+function createCompatibleRenderer(){
+ const attempts=[];
+ try{const r=new THREE.WebGLRenderer({antialias:!sceneQuality.low,failIfMajorPerformanceCaveat:false});harborRenderMode='標準';return r;}catch(e){attempts.push('標準：'+(e.message||String(e)));}
+ for(const kind of ['webgl2','webgl']){
+   const canvas=document.createElement('canvas');let gl;
+   try{gl=canvas.getContext(kind,{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});if(!gl){attempts.push(kind+'：瀏覽器未提供 context');continue;}
+     const r=new THREE.WebGLRenderer({canvas,context:gl,antialias:false,failIfMajorPerformanceCaveat:false});sceneQuality=qualityProfile(320,480,2,2);harborRenderMode='相容模式 '+kind;return r;
+   }catch(e){attempts.push(kind+'：'+(e.message||String(e)));try{gl?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}
+ }
+ throw new Error('無法建立 WebGL renderer。'+attempts.join(' | '));
+}
+function makeScene(){ // 建立三島場景。
+  scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe5e8);scene.fog=new THREE.Fog(0xcfe5e8,120,260); // 建立天空與霧。
+  camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,350); // 透視攝影機。
+  const nav=typeof navigator==='undefined'?{}:navigator;sceneQuality=qualityProfile(innerWidth,innerHeight,nav.hardwareConcurrency,nav.deviceMemory);renderer=createCompatibleRenderer();sizeRenderer();renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement); // 啟用柔和陰影。
+  ambient=new THREE.HemisphereLight(0xffffff,0x849c99,2.0);scene.add(ambient); // 建立三島場景。
+  sun=new THREE.DirectionalLight(0xfff1d5,2.5);sun.position.set(-32,50,35);sun.castShadow=true;sun.shadow.mapSize.set(sceneQuality.shadow,sceneQuality.shadow);Object.assign(sun.shadow.camera,{left:-49,right:49,top:40,bottom:-40,near:1,far:130});sun.shadow.bias=-.0003;sun.shadow.normalBias=.025;sun.shadow.camera.updateProjectionMatrix();scene.add(sun); // 建立三島場景。
+  makeNaturalWater(); // GPU 波浪、方向光高光與近似天空反射。
+  natureDummy=new THREE.Object3D();makeFloatingLeaves(); // 共用實例矩陣暫存物件。
+  // 三島採相同道路、步道和水岸邊界，各自的主題集中在前後兩區。
+  for(let j=0;j<3;j++){ // 左、中、右島。
+    const x=(j-1)*24;const theme=[0x85b49b,0xdab780,0xb4a4ce][j]; // 低彩度主題色。
+    box(20,.65,20,palette.sand,x,0,0);hazard(x,0); // 方形平台與側面斜紋。
+    box(19.8,.045,3.8,palette.road,x,.35,0); // 橫向交通主軸。
+    for(let i=-9;i<10;i+=2)box(.8,.024,.08,0xffdc79,x+i,.39,0); // 分隔線。
+    for(let i=0;i<7;i++)box(.19,.024,3.15,0xf8faf6,x+5.5+i*.35,.40,0); // 斑馬線。
+    for(const side of [-1,1]){ // 道路兩側共同設計語彙。
+      box(19.5,.05,1.65,0xd9cbb3,x,.36,side*2.85); // 連續人行步道。
+      box(19.2,.04,5.85,theme,x,.36,side*6.7); // 主題區底色。
+      box(19.4,.045,.75,0xd9cbb3,x,.40,side*9.25); // 水岸散步帶。
+      deckRail(x,side*9.73,18.7); // 防止視覺上出現無邊界的水岸。
+      for(const a of [-8,8]){tree(x+a,side*7.5,j===2||(j===1&&a>0));lamp(x+a,side*4.05);} // 植栽與照明留在人行帶之外。
+    } // 共通配置完成。
+    paving(x,6.65,8.8,4.5); // 前側低矮廣場，保留預設視角的開闊感。
+    if(j===0){ // 森活島：水景與自然休憩。
+      fountain(x,6.65);bench(x-3.2,6.7);bench(x+3.2,6.7); // 公園水景與座椅。
+      for(const a of [-3.6,0,3.6])tree(x+a,-6.7); // 後側小樹林。
+      paving(x,-4.45,8.5,1.2);planter(x-5.4,5.1);planter(x+5.4,5.1); // 花圃及林間步道。
+    }else if(j===1){ // 樂活島：街屋與生活廣場。
+      building(x-3.1,-6.65,3.7,4.4,3.1,0xe3c4a1);building(x+2.5,-6.65,3.6,3.5,3.3,0xeee0c5); // 後方建築群。
+      pavilion(x,6.6,0x9eac98);bench(x-3.35,6.8);bench(x+3.35,6.8); // 公共休憩亭。
+      planter(x-5.6,5.1);planter(x+5.6,5.1); // 廣場兩側花圃。
+    }else{ // 藝文島：紫色樹冠與公共藝術。
+      artPiece(x,-6.45);paving(x,-6.45,6.2,4.5); // 後側地標廣場。
+      for(const a of [-2.3,0,2.3]){if(typeof registerPlayerObstacle==='function')registerPlayerObstacle(x+a,6.6,1.26,1.26);cyl(.53,.63,.22,0xe4dac8,x+a,.51,6.6);orb(.53,a===0?0xe0bb68:0xb69bce,x+a,1.13,6.6);} // 前側雕塑展區。
+      bench(x-4.2,8.1);bench(x+4.2,8.1);planter(x-5.6,5.1,true);planter(x+5.6,5.1,true); // 座椅及紫色花圃。
+    } // 各島主題完成。
+    const glow=new THREE.PointLight(0xffce87,0,16,2);glow.position.set(x+4,4,5);scene.add(glow);nightLights.push(glow); // 夜景柔和區域照明。
+    sign(['森活島','樂活島','藝文島'][j],x,8.95,['#527b60','#9c7139','#765c9d'][j]); // 地面導覽標記。
+    // 交通角色統一在三座平台與橋梁完成後配置。
+  } // 三座平台完成。
+  bridge(-12);bridge(12); // 串接三島。
+  // 橋端小型導引燈，不占用原本交通路線。
+  for(const x of [-13.7,-10.3,10.3,13.7])for(const z of [-3.62,3.62]){const m=box(.15,.10,.15,0xffe5ab,x,1.19,z,scene,{emissive:0xffbd69,emissiveIntensity:0});bridgeLamps.push(m);} // 逐一處理建立三島場景的項目。
+  // 三條獨立封閉路線均位於實際道路或人行道範圍內。
+  const cycleRoute=capsuleRoute(-32,32,0,.85),north=capsuleRoute(-32,32,-2.85,.29),south=capsuleRoute(-32,32,2.85,.29); // 設定建立三島場景所需參數。
+  // 同一路線使用相同速度及等距起點，避免追撞或重疊。
+  [0x397f9c,0xe19353,0x9577b5].forEach((c,i)=>addTraveler(c,true,cycleRoute,2.25,cycleRoute.total*i/3)); // 建立三島場景。
+  [0xcf806c,0x5696a7,0xb18ad4].forEach((c,i)=>addTraveler(c,false,south,1.05,south.total*i/3)); // 建立三島場景。
+  [0x6e9b72,0xd7a355].forEach((c,i)=>addTraveler(c,false,north,.95,north.total*(i+.25)/2)); // 建立三島場景。
+  routeOverlay=new THREE.Group();scene.add(routeOverlay);addRouteGuide(cycleRoute,0x4cbfc0);addRouteGuide(north,0xe4ab62);addRouteGuide(south,0xe4ab62);showTrafficRoutes(false); // 建立三島場景。
+  lightCurrent={...LIGHT_PRESETS.day};lightStart={...lightCurrent};lightTarget={...lightCurrent};applyLighting(lightCurrent); // 初始白晝。
+} // 結束目前區塊。
+// 四種環境參數：低角度暖光、高角度日光、夕照及冷色月光。
+const LIGHT_PRESETS={ // 設定建立三島場景所需參數。
+  sunrise:{sky:0xf3c6ab,ground:0xa38b84,hemi:0xffe1c4,sunColor:0xffbe83,water:0x84aabd,ripple:0xffdfc4,ambient:1.42,direct:2.05,exposure:1.10,x:-54,y:19,z:-22,lamp:.48,window:.38,area:5,shine:.45}, // 建立三島場景。
+  day:{sky:0xcfe5e8,ground:0x849c99,hemi:0xffffff,sunColor:0xfff1d5,water:0x79b9cc,ripple:0xc3ebef,ambient:2,direct:2.5,exposure:1.12,x:-32,y:50,z:35,lamp:0,window:0,area:0,shine:.5}, // 建立三島場景。
+  sunset:{sky:0xe9ac91,ground:0x827587,hemi:0xffd2b3,sunColor:0xffac69,water:0x748ea8,ripple:0xffc99a,ambient:1.15,direct:2.1,exposure:1.08,x:55,y:17,z:28,lamp:1.2,window:.85,area:12,shine:.42}, // 建立三島場景。
+  night:{sky:0x21334f,ground:0x42516d,hemi:0xadc7ed,sunColor:0xadc4fa,water:0x355e7f,ripple:0x91bddb,ambient:.67,direct:.48,exposure:1.12,x:24,y:49,z:-39,lamp:2.5,window:1.65,area:26,shine:.29} // 建立三島場景。
+}; // 結束目前區塊。
+const LIGHT_ORDER=['sunrise','day','sunset','night']; // 設定建立三島場景所需參數。
+const LIGHT_LABELS={sunrise:'日出 06:00',day:'白晝 12:00',sunset:'黃昏 18:00',night:'夜晚 00:00'}; // 設定建立三島場景所需參數。
+const COLOR_KEYS=new Set(['sky','ground','hemi','sunColor','water','ripple']); // 設定建立三島場景所需參數。
+function blendHex(a,b,t){let n=0;for(const shift of [16,8,0])n|=Math.round(((a>>shift)&255)*(1-t)+((b>>shift)&255)*t)<<shift;return n;} // 混合色彩。
+function blendLighting(a,b,t){const out={};for(const k of Object.keys(a))out[k]=COLOR_KEYS.has(k)?blendHex(a[k],b[k],t):a[k]+(b[k]-a[k])*t;return out;} // 混合光影。
+function smoothLight(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);} // 平滑插值。
+function applyLighting(p){ // 同步時段光影。
+  scene.background.setHex(p.sky);scene.fog.color.setHex(p.sky); // 同步時段光影。
+  ambient.color.setHex(p.hemi);if(ambient.groundColor)ambient.groundColor.setHex(p.ground);ambient.intensity=p.ambient; // 同步時段光影。
+  sun.color.setHex(p.sunColor);sun.intensity=p.direct;sun.position.set(p.x,p.y,p.z);renderer.toneMappingExposure=p.exposure; // 同步時段光影。
+  water.material.color.setHex(p.water); // 同步時段光影。
+  waterUniforms.sky.value.setHex(p.sky); // 近似天空反射跟隨四時段。
+  waterUniforms.reflectivity.value=.16+.12*p.shine; // 同步時段光影。
+  for(const f of fountains){f.drops.material.color.setHex(p.ripple);for(const ring of f.rings)ring.material.color.setHex(p.ripple);} // 逐一處理同步時段光影的項目。
+  for(const {r} of ripples)r.material.color.setHex(p.ripple); // 逐一處理同步時段光影的項目。
+  for(const m of [...lamps,...bridgeLamps])m.material.emissiveIntensity=p.lamp; // 逐一處理同步時段光影的項目。
+  for(const m of windows)m.material.emissiveIntensity=p.window; // 逐一處理同步時段光影的項目。
+  for(const l of nightLights)l.intensity=p.area; // 逐一處理同步時段光影的項目。
+} // 結束目前區塊。
+// 手動模式使用目前的光線作為起點，因此快速切換也不會突然跳色。
+function selectLighting(mode,instant=false){if(!LIGHT_PRESETS[mode])return;lightAuto=false;lightStart={...lightCurrent};lightTarget={...LIGHT_PRESETS[mode]};lightProgress=instant?1:0;if(instant){lightCurrent={...lightTarget};applyLighting(lightCurrent);}} // 選擇時段。
+function setNight(night){selectLighting(night?'night':'day',true);} // 保留第三階段測試相容介面。
+function setAutoLighting(on,mode='day'){lightAuto=on;lightStart={...lightCurrent};lightProgress=0;if(on){lightPhase=Math.max(0,LIGHT_ORDER.indexOf(mode));}else{lightTarget={...lightCurrent};lightProgress=1;}} // 設定自動光影。
+// 一個展示日為 96 秒（每段 24 秒）；不是即時天文模擬。
+function updateLighting(dt,paused=false){if(paused)return; // 更新時段光影。
+  if(lightAuto){lightPhase=(lightPhase+dt/24)%4;const i=Math.floor(lightPhase);const target=blendLighting(LIGHT_PRESETS[LIGHT_ORDER[i]],LIGHT_PRESETS[LIGHT_ORDER[(i+1)%4]],smoothLight(lightPhase-i));lightProgress=Math.min(1,lightProgress+dt/1.8);lightCurrent=blendLighting(lightStart,target,smoothLight(lightProgress));} // 判斷更新時段光影的條件。
+  else if(lightProgress<1){lightProgress=Math.min(1,lightProgress+dt/1.8);lightCurrent=blendLighting(lightStart,lightTarget,smoothLight(lightProgress));} // 更新時段光影。
+  else return; // 更新時段光影。
+  applyLighting(lightCurrent); // 更新時段光影。
+} // 結束目前區塊。
+function autoTimeLabel(){const minutes=Math.round((360+lightPhase*360)%1440)%1440;return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');} // 顯示時間。
+// 水面：兩組低幅度波浪使用相同數學式，GPU 計算表面與法線，CPU 只取樣漂浮物。
+function waveAt(x,z,t){return .055*Math.sin(.52*x+.34*z-1.05*t)+.035*Math.sin(-.25*x+.72*z+.78*t);} // 計算水面高度。
+function makeNaturalWater(){ // 建立水面著色器。
+  waterUniforms.time={value:0};waterUniforms.sky={value:new THREE.Color(0xcfe5e8)};waterUniforms.reflectivity={value:.22}; // 建立水面著色器。
+  const material=new THREE.MeshStandardMaterial({color:0x79b9cc,roughness:.30,metalness:.08}); // 設定建立水面著色器所需參數。
+  // 保留 Three.js 原有光照與陰影管線，只注入波形及近似 Fresnel 天空反射。
+  material.onBeforeCompile=shader=>{ // 建立水面著色器。
+    shader.uniforms.harborTime=waterUniforms.time;shader.uniforms.harborSky=waterUniforms.sky;shader.uniforms.harborReflectivity=waterUniforms.reflectivity; // 建立水面著色器。
+    shader.vertexShader='uniform float harborTime;\n'+shader.vertexShader; // 建立水面著色器。
+    shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+      vec2 hq=vec2(position.x,-position.y);
+      float ha=0.52*hq.x+0.34*hq.y-1.05*harborTime;
+      float hb=-0.25*hq.x+0.72*hq.y+0.78*harborTime;
+      float hdx=0.055*0.52*cos(ha)-0.035*0.25*cos(hb);
+      float hdz=0.055*0.34*cos(ha)+0.035*0.72*cos(hb);
+      objectNormal=normalize(vec3(-hdx,hdz,1.0));`);
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      transformed.z+=0.055*sin(ha)+0.035*sin(hb);`);
+    shader.fragmentShader='uniform vec3 harborSky;\nuniform float harborReflectivity;\n'+shader.fragmentShader; // 建立水面著色器。
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`float hf=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.0);
+      outgoingLight=mix(outgoingLight,harborSky,harborReflectivity*(0.25+0.75*hf));
+      #include <opaque_fragment>`);
+  }; // 結束目前區塊。
+  // 水域中央使用足夠細分的網格；原場景 220×200 的範圍保持不變。
+  water=new THREE.Mesh(new THREE.PlaneGeometry(220,200,sceneQuality.waterX,sceneQuality.waterY),material);water.rotation.x=-Math.PI/2;water.position.set(0,WATER_BASE,0);water.receiveShadow=true;water.castShadow=false;scene.add(water); // 建立水面著色器。
+  // 水面短波紋僅在開放水域，避免穿入平台及橋梁。
+  for(let i=0;i<48;i++){ // 逐一處理建立水面著色器的項目。
+    const x=Math.sin(i*12.9898)*47,z=(i%2?1:-1)*(12+Math.abs(Math.cos(i*78.233))*17); // 設定建立水面著色器所需參數。
+    const r=box(.85+(i%4)*.38,.012,.035,0xc3ebef,x,WATER_BASE,z,scene,{transparent:true,opacity:.22,depthWrite:false}); // 設定建立水面著色器所需參數。
+    r.castShadow=false;r.receiveShadow=false;ripples.push({r,x,z,phase:i*.83}); // 建立水面著色器。
+  } // 結束目前區塊。
+} // 結束目前區塊。
+// 24 片漂浮葉，以單一 InstancedMesh 繪製；全部活動範圍位於島外水域。
+function makeFloatingLeaves(){ // 建立漂浮葉片。
+  const material=new THREE.MeshStandardMaterial({color:0xc9bb78,roughness:.85}); // 設定建立漂浮葉片所需參數。
+  floatingLeaves=new THREE.InstancedMesh(cachedGeometry('IcosahedronGeometry',[1,0]),material,24); // 建立漂浮葉片。
+  floatingLeaves.instanceMatrix.setUsage(THREE.DynamicDrawUsage);floatingLeaves.frustumCulled=false;scene.add(floatingLeaves); // 建立漂浮葉片。
+} // 結束目前區塊。
+// 森活島噴泉：48 個循環水滴與 3 個擴散水環，固定粒子數、共用材質。
+function makeFountainEffects(x,z){ // 建立水滴及水環。
+  const drops=new THREE.InstancedMesh(cachedGeometry('IcosahedronGeometry',[1,0]),new THREE.MeshStandardMaterial({color:0xc3ebef,roughness:.22,emissive:0x376877,emissiveIntensity:.15}),48); // 設定建立水滴及水環所需參數。
+  drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);drops.frustumCulled=false;scene.add(drops); // 建立水滴及水環。
+  const rings=[];for(let i=0;i<3;i++){ // 設定建立水滴及水環所需參數。
+    const r=new THREE.Mesh(cachedGeometry('TorusGeometry',[1,.012,5,48]),new THREE.MeshBasicMaterial({color:0xc3ebef,transparent:true,opacity:.3,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.set(x,.686,z);scene.add(r);rings.push(r); // 設定建立水滴及水環所需參數。
+  } // 結束目前區塊。
+  fountains.push({x,z,drops,rings}); // 建立水滴及水環。
+} // 結束目前區塊。
+function leafPose(i,t){const a=i*2.399963,side=i%2?1:-1;const x=Math.sin(a)*42+Math.sin(t*.14+a)*2.0,z=side*(13+Math.abs(Math.cos(a))*11)+Math.cos(t*.18+a)*.85;return {x,z,y:WATER_BASE+waveAt(x,z,t)+.035,angle:a+Math.sin(t*.23+a)*.45};} // 計算葉片姿態。
+function dropPose(i,t){const u=(t/1.45+i/48)%1,angle=i*2.399963;const radius=.12+.78*u;return {x:Math.cos(angle)*radius,z:Math.sin(angle)*radius,y:1.46+4.2*u*(1-u)-.77*u,size:.035+.022*Math.sin(Math.PI*u)};} // 計算水滴姿態。
+function animateNature(t){ // 更新自然動畫。
+  waterUniforms.time.value=t; // 更新自然動畫。
+  for(const p of windPlants){const gust=.78+.22*Math.sin(t*.36+p.phase*.4);p.g.rotation.z=p.strength*gust*Math.sin(t*1.15+p.phase);p.g.rotation.x=p.strength*.55*Math.cos(t*.83+p.phase);} // 逐一處理更新自然動畫的項目。
+  for(const {r,x,z,phase} of ripples){const px=x+Math.sin(t*.65+phase)*.38,pz=z+Math.cos(t*.48+phase)*.13;r.position.set(px,WATER_BASE+waveAt(px,pz,t)+.035,pz);r.material.opacity=(lightCurrent?.shine??.5)*(.25+.20*Math.sin(t+phase));} // 逐一處理更新自然動畫的項目。
+  for(let i=0;i<24;i++){const p=leafPose(i,t);natureDummy.position.set(p.x,p.y,p.z);natureDummy.rotation.set(.09*Math.sin(t+i),p.angle,.08*Math.cos(t+i));natureDummy.scale.set(.23,.025,.11);natureDummy.updateMatrix();floatingLeaves.setMatrixAt(i,natureDummy.matrix);}floatingLeaves.instanceMatrix.needsUpdate=true; // 逐一處理更新自然動畫的項目。
+  for(const f of fountains){for(let i=0;i<48;i++){const p=dropPose(i,t);natureDummy.position.set(f.x+p.x,p.y,f.z+p.z);natureDummy.rotation.set(0,0,0);natureDummy.scale.set(p.size,p.size*1.5,p.size);natureDummy.updateMatrix();f.drops.setMatrixAt(i,natureDummy.matrix);}f.drops.instanceMatrix.needsUpdate=true; // 逐一處理更新自然動畫的項目。
+    for(let i=0;i<3;i++){const u=(t*.68+i/3)%1;const r=f.rings[i],radius=.19+.90*u;r.scale.set(radius,radius,1);r.material.opacity=.38*Math.sin(Math.PI*u);} // 逐一處理更新自然動畫的項目。
+  } // 結束目前區塊。
+} // 結束目前區塊。
+// 交通與自然動畫共用 p5.js 的 elapsed 時間；暫停時所有動作同步停止。
+function animateScene(t){for(const p of walkers)animateTraveler(p,typeof playerTrafficTime==='function'?playerTrafficTime(p,t):t);animateNature(t);} // 更新場景動畫。
+
+</script>
+
+<!-- player.js：原始模組內嵌，避免漏傳檔案 -->
+<script>
+// 額外玩家模式：使用離散地圖尋路、保守碰撞半徑及固定模型，無需新函式庫。
+const PLAYER_RADIUS=.65, PLAYER_STEP=.5;
+let player=null,playerMode=false,playerPath=[],playerTravel=0;
+const playerObstacles=[];
+// 使用與場景配置一致的水平矩形；將樹冠及裝飾物也納入保守範圍。
+function registerPlayerObstacle(x,z,w,d){playerObstacles.push({x,z,w,d});}
+function playerStaticOK(x,z){
+  if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+  const island=[-24,0,24].some(c=>Math.abs(x-c)<=10-PLAYER_RADIUS&&Math.abs(z)<=10-PLAYER_RADIUS);
+  const bridge=[-12,12].some(c=>Math.abs(x-c)<=2.2+PLAYER_RADIUS&&Math.abs(z)<=3.45-PLAYER_RADIUS);
+  return (island||bridge)&&!playerObstacles.some(o=>Math.abs(x-o.x)<o.w/2+PLAYER_RADIUS&&Math.abs(z-o.z)<o.d/2+PLAYER_RADIUS);
+}
+// 每一小段都檢查，防止低幀率或斜向插值穿越障礙。
+function playerSegmentOK(a,b){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.10));for(let i=0;i<=n;i++)if(!playerStaticOK(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true;}
+function playerDynamicOK(x,z){return walkers.every(p=>Math.hypot(x-p.g.position.x,z-p.g.position.z)>=PLAYER_RADIUS+(p.cycle?.78:.30));}
+// 四鄰接 BFS：固定網格、有限搜尋範圍，禁止斜穿角落。
+function playerFindPath(start,end){
+  if(!playerStaticOK(end.x,end.z))return null;
+  // 鄰近網格若碰到障礙，尋找可從實際點安全抵達的替代節點。
+  const snap=p=>{const x=Math.round(p.x/PLAYER_STEP)*PLAYER_STEP,z=Math.round(p.z/PLAYER_STEP)*PLAYER_STEP,c=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const q={x:x+i*PLAYER_STEP,z:z+j*PLAYER_STEP};if(playerSegmentOK(p,q))c.push(q)}c.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));return c[0]};
+  const a=snap(start),b=snap(end),key=p=>`${p.x},${p.z}`;
+  if(!a||!b)return null;
+  const queue=[a],prev=new Map([[key(a),null]]);let found=false;
+  for(let i=0;i<queue.length;i++){const p=queue[i];if(key(p)===key(b)){found=true;break;}for(const [dx,dz] of [[.5,0],[-.5,0],[0,.5],[0,-.5]]){const q={x:p.x+dx,z:p.z+dz},k=key(q);if(prev.has(k)||!playerSegmentOK(p,q))continue;prev.set(k,p);queue.push(q);}}
+  if(!found)return null;const path=[end];let p=b;while(p){path.push(p);p=prev.get(key(p));}return path.reverse();
+}
+function playerMessage(msg){const el=document.getElementById('player-status');if(el.textContent!==msg)el.textContent=msg;}
+function playerGoal(x,z){if(!player||!playerMode)return false;const path=playerFindPath(player.g.position,{x,z});if(!path){playerPath=[];playerMessage('此位置不可通行，請選擇平台或橋面上的空地。');return false;}playerPath=path;playerMessage(player.name+'：前往選定位置');renderDirty=true;return true;}
+// 模型建立一次，變更造型時只更新專用材質及可見性。
+function createPlayer(){
+  const g=new THREE.Group();scene.add(g);g.position.set(-24,.40,4.25);
+  const shirt=box(.38,.39,.27,0x548d9b,0,.70,0,g,{roughness:.81});
+  const hair=orb(.19,0x4d382a,0,1.13,0,g,{roughness:.81});
+  orb(.17,0xe8bd98,.035,1.00,0,g);
+  const legs=[],arms=[];for(const z of [-.115,.115]){legs.push(box(.12,.41,.13,0x394e5e,0,.28,z,g));arms.push(box(.12,.34,.11,0xe8bd98,0,.68,z*2.1,g));}
+  const hat=new THREE.Group();g.add(hat);cyl(.24,.24,.045,0x426859,0,1.20,0,hat);cyl(.16,.19,.15,0x426859,0,1.29,0,hat);
+  const pack=box(.18,.34,.32,0xc29b62,-.24,.73,0,g);
+  const pet=new THREE.Group();g.add(pet);pet.position.set(0,.12,.43);box(.25,.20,.15,0xc3915e,0,.07,0,pet);orb(.12,0xc3915e,.13,.18,0,pet);for(const z of [-.07,.07])orb(.045,0x815b3b,.13,.28,z,pet);
+  player={g,shirt,hair,hat,pack,pet,legs,arms,name:'探索者'};g.visible=false;
+}
+function playerApply(){if(!player)return;const el=id=>document.getElementById(id);player.name=el('player-name').value.trim().slice(0,20)||'探索者';for(const [id,m] of [['player-shirt',player.shirt],['player-hair',player.hair]]){const value=el(id).value;if(/^#[0-9a-f]{6}$/i.test(value))m.material.color.setHex(parseInt(value.slice(1),16));}player.hat.visible=el('player-hat').checked;player.pack.visible=el('player-pack').checked;player.pet.visible=el('player-pet').checked;if(!playerMode&&!playerDynamicOK(player.g.position.x,player.g.position.z))player.g.position.set(-24,.40,4.25);playerMode=true;player.g.visible=true;renderDirty=true;playerMessage(player.name+'：點擊地面移動，拖曳仍可旋轉視角。');el('player-toggle').setAttribute('aria-pressed','true');}
+function playerToggle(){if(!player)return;if(!playerMode){playerApply();return;}playerMode=false;player.g.visible=false;playerPath=[];if(viewMode==='follow')selectView('overview');renderDirty=true;document.getElementById('player-toggle').setAttribute('aria-pressed','false');playerMessage('玩家模式已關閉。');}
+// NPC 遇玩家時暫停前進，避免自行車或行人直接穿過角色；離開後繼續原路線。
+function playerTrafficTime(p,t){if(!playerMode){p.playerLast=t;return t-(p.playerDelay||0);}const dt=Math.max(0,t-(p.playerLast??t));p.playerLast=t;const delay=p.playerDelay||0;const pos=p.route.at((t-delay)*p.speed+p.phase);if(Math.hypot(pos.x-player.g.position.x,pos.z-player.g.position.z)<PLAYER_RADIUS+(p.cycle?.78:.30))p.playerDelay=delay+dt;return t-(p.playerDelay||0);}
+function updatePlayer(dt){if(!playerMode||!player)return;if(viewMode==='follow'&&moveControlledPlayer(dt))return;if(!playerPath.length){for(const limb of [...player.legs,...player.arms])limb.rotation.z=0;return;}const pos=player.g.position;let budget=2.25*dt,moved=false;while(budget>1e-6&&playerPath.length){const q=playerPath[0],d=Math.hypot(q.x-pos.x,q.z-pos.z);if(d<1e-6){playerPath.shift();continue;}const s=Math.min(budget,d,.10),next={x:pos.x+(q.x-pos.x)*s/d,z:pos.z+(q.z-pos.z)*s/d};if(!playerSegmentOK(pos,next)||!playerDynamicOK(next.x,next.z)){playerMessage(player.name+'：等待行人或自行車通過。');break;}player.g.rotation.y=-Math.atan2(q.z-pos.z,q.x-pos.x);pos.set(next.x,.40,next.z);budget-=s;playerTravel+=s;moved=true;if(s>=d-1e-6)playerPath.shift();}for(let i=0;i<2;i++){const a=moved?Math.sin(playerTravel*10+i*Math.PI)*.36:0;player.legs[i].rotation.z=a;player.arms[i].rotation.z=-a;}if(moved)renderDirty=true;if(!playerPath.length){for(const limb of [...player.legs,...player.arms])limb.rotation.z=0;playerMessage(player.name+'：已抵達。');}}
+// 短點擊才尋路；雙指與拖曳保留原攝影機操作。射線和地面高度求交。
+function initPlayer(){createPlayer();const el=renderer.domElement,press=new Map();document.getElementById('player-apply').onclick=playerApply;document.getElementById('player-toggle').onclick=playerToggle;
+  for(const [id,x,z] of [['player-forest',-24,4.25],['player-living',0,4],['player-art',24,4]])document.getElementById(id).onclick=()=>playerGoal(x,z);
+  el.addEventListener('pointerdown',e=>{if(press.size)for(const p of press.values())p.invalid=true;press.set(e.pointerId,{x:e.clientX,y:e.clientY,invalid:press.size>0||e.button!==0});});
+  el.addEventListener('pointermove',e=>{const p=press.get(e.pointerId);if(p&&Math.hypot(p.x-e.clientX,p.y-e.clientY)>7)p.invalid=true;});
+  el.addEventListener('pointerup',e=>{const p=press.get(e.pointerId);press.delete(e.pointerId);if(!p||p.invalid||!playerMode||viewMode==='walk'||!THREE.Raycaster)return;const r=el.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},camera);const dy=ray.ray.direction.y;if(Math.abs(dy)<1e-6)return;const t=(.40-ray.ray.origin.y)/dy;if(t>0)playerGoal(ray.ray.origin.x+t*ray.ray.direction.x,ray.ray.origin.z+t*ray.ray.direction.z);});
+  for(const event of ['pointercancel','lostpointercapture'])el.addEventListener(event,e=>press.delete(e.pointerId));
+}
+
+</script>
+
+<!-- guide.js：原始模組內嵌，避免漏傳檔案 -->
+<script>
+// 第七階段：情境探索、形成性評量與本機學習紀錄。
+// 地標座標對應 scene.js 的實際物件；知識卡區分模型呈現與真實城市原理。
+const GUIDE_SITES=[
+ {id:'forest-pool',island:'forest',title:'循環水景',xyz:[-24,2.9,6.65],idea:'水資源',observe:'觀察中央噴泉的水滴與擴散水環。',knowledge:'真實噴泉若採循環供水，可減少持續取用新水的需求，但仍需補充蒸發損失、清潔與用電。本模型只有水滴動畫，未模擬用水量。',task:'想一想：如何維護公共噴泉，讓水景兼顧衛生及節水？'},
+ {id:'forest-trees',island:'forest',title:'城市小樹林',xyz:[-24,3.5,-6.7],idea:'都市綠化',observe:'找到島後方樹林與微風吹動的樹冠。',knowledge:'樹冠可提供遮蔭，植物蒸散在適合條件下有助降低局部熱負荷。真實效益與樹種、氣候及植栽配置有關。',task:'比較有樹與沒有樹的步行空間，你會選擇在哪裡休息？'},
+ {id:'living-street',island:'living',title:'生活街屋',xyz:[-3.1,5.4,-6.65],idea:'建築採光',observe:'觀察街屋的窗戶、遮陽棚，切換日夜查看燈光。',knowledge:'適當採光可減少白天人工照明需求，遮陽則可降低部分日射熱負荷；仍須兼顧通風、眩光與季節差異。模型未計算節電量。',task:'如果下午陽光直射窗戶，你會如何調整遮陽？'},
+ {id:'living-bridge',island:'living',title:'低碳通行橋',xyz:[-12,1.75,0],idea:'友善交通',observe:'打開交通路線，觀察自行車與行人的分流。',knowledge:'連續且安全的步行與自行車路網，可讓部分短程出行不必依賴汽車。分流及清楚的交會設計有助減少衝突。',task:'找出橋上人行道與自行車道的位置，想想交會點如何更安全。'},
+ {id:'art-ring',island:'art',title:'環形公共藝術',xyz:[24,3.65,-6.45],idea:'文化與公共空間',observe:'找到紫色環形雕塑及中央金色多面體。',knowledge:'公共藝術可以提供地方識別、交流與文化表達的機會。規劃時應考量不同年齡與能力者的參與及可及性。',task:'如果要加入社區居民的故事，你會設計什麼公共藝術？'},
+ {id:'art-plaza',island:'art',title:'共享藝文廣場',xyz:[24,2.1,6.6],idea:'共融休憩',observe:'觀察三座小雕塑、長椅及紫色植栽。',knowledge:'友善公共空間需考量遮蔭、座椅、連續無障礙動線與清楚導引。本模型提供部分設施示意，尚未驗證符合無障礙規範。',task:'若有長者或輪椅使用者來訪，你會再改善哪些設施？'}
+];
+const GUIDE_ISLANDS={forest:'森活島',living:'樂活島',art:'藝文島'};
+const GUIDE_QUIZ={
+ forest:{q:'想降低公共噴泉持續取用新水的需求，何者較適合？',options:['一直更換全部池水','循環供水並定期維護','增加噴水高度即可'],answer:1,why:'循環供水可減少新水需求，但仍須補水及維護。'},
+ living:{q:'哪項設計較能改善步行與自行車交通的安全？',options:['取消所有通行標示','讓行人和自行車共用狹窄通道','設置連續分流路線及清楚交會標示'],answer:2,why:'連續路線與清楚的交會設計有助降低交通衝突。'},
+ art:{q:'規劃共融的公共藝文廣場時，應優先考量什麼？',options:['不同使用者的可及性與休憩需求','只有雕塑的大小','只允許特定年齡使用'],answer:0,why:'共融空間重視不同年齡與能力者的參與及可及性。'}
+};
+const GUIDE_KEY='harbor-learning-v1';
+const guideEl=id=>document.getElementById(id);
+let guideProgress={visited:[],passed:[]},guideOpen=false,guideSite=GUIDE_SITES[0],guideFeedback='',guideSaved=true,guideProjection=null;
+function normalizeGuide(value){const obj=value&&typeof value==='object'?value:{};const visited=GUIDE_SITES.filter(s=>Array.isArray(obj.visited)&&obj.visited.includes(s.id)).map(s=>s.id);const passed=Object.keys(GUIDE_ISLANDS).filter(i=>Array.isArray(obj.passed)&&obj.passed.includes(i)&&GUIDE_SITES.filter(s=>s.island===i).every(s=>visited.includes(s.id)));return {visited,passed};}
+function loadGuide(){try{const raw=localStorage.getItem(GUIDE_KEY);guideProgress=normalizeGuide(raw?JSON.parse(raw):{});guideSaved=true;}catch(e){guideProgress=normalizeGuide({});guideSaved=false;}}
+function saveGuide(){try{localStorage.setItem(GUIDE_KEY,JSON.stringify(guideProgress));guideSaved=true;}catch(e){guideSaved=false;}}
+function islandReady(island){return GUIDE_SITES.filter(s=>s.island===island).every(s=>guideProgress.visited.includes(s.id));}
+function guideSelect(id){const site=GUIDE_SITES.find(s=>s.id===id);if(!site)return;guideSite=site;guideFeedback='';setGuideOpen(true);}
+function guideVisit(){if(!guideProgress.visited.includes(guideSite.id)){guideProgress.visited.push(guideSite.id);saveGuide();}guideFeedback='已記錄此地標。可以繼續探索其他地標。';renderGuide();}
+function guideAnswer(index){const island=guideSite.island,q=GUIDE_QUIZ[island];if(!islandReady(island)||!Number.isInteger(index)||index<0||index>=q.options.length||guideProgress.passed.includes(island))return false;const correct=index===q.answer;if(correct){guideProgress.passed.push(island);saveGuide();}guideFeedback=correct?'答對了！'+q.why:'再試一次：回到兩張知識卡，找出與問題相關的設計。';renderGuide();return correct;}
+function guideReset(){guideProgress={visited:[],passed:[]};saveGuide();guideFeedback='學習進度已重新開始。';renderGuide();}
+function setGuideOpen(open){guideOpen=open;document.body.classList?.toggle('guide-active',open);if(open&&typeof uxRefresh==='function')guideEl('controls').open=false;guideEl('guidePanel').hidden=!open;guideEl('guide-toggle').setAttribute('aria-expanded',String(open));if(open)clearInputs();else for(const site of GUIDE_SITES)guideEl('pin-'+site.id).hidden=true;renderGuide();}
+function renderGuide(){const n=guideProgress.visited.length,p=guideProgress.passed.length,i=guideSite.island;guideEl('guide-count').textContent=`地標 ${n}/6 · 問答 ${p}/3`;guideEl('guide-progress').value=n+p;guideEl('guide-summary').textContent=n===6&&p===3?'恭喜完成三島探索！':'探索每島兩個地標，再完成該島問答。';guideEl('guide-storage').textContent=guideSaved?'進度僅儲存在此瀏覽器，不需帳號。':'目前無法使用本機儲存，進度僅保留於這次頁面。';
+ for(const site of GUIDE_SITES){const done=guideProgress.visited.includes(site.id);const b=guideEl('site-'+site.id);b.textContent=(done?'✓ ':'')+site.title;b.setAttribute('aria-pressed',String(site.id===guideSite.id));guideEl('pin-'+site.id).textContent=(done?'✓ ': '● ')+site.title;}
+ guideEl('guide-island').textContent=GUIDE_ISLANDS[i]+' · '+guideSite.idea;guideEl('guide-title').textContent=guideSite.title;for(const key of ['observe','knowledge','task'])guideEl('guide-'+key).textContent=guideSite[key];const visit=guideEl('guide-visit');visit.disabled=guideProgress.visited.includes(guideSite.id);visit.textContent=visit.disabled?'已完成觀察':'完成觀察，記錄地標';
+ const q=GUIDE_QUIZ[i];const ready=islandReady(i),passed=guideProgress.passed.includes(i);guideEl('guide-quiz').hidden=!ready;guideEl('guide-lock').textContent=ready?(passed?'本島問答已完成。':'本島問答已解鎖。'):'先完成本島兩個地標的觀察，即可解鎖問答。';guideEl('guide-question').textContent=q.q;for(let j=0;j<3;j++){const b=guideEl('guide-answer-'+j);b.textContent=q.options[j];b.disabled=!ready||passed;}guideEl('guide-feedback').textContent=guideFeedback||(passed?q.why:'');if(typeof uxRefresh==='function')uxRefresh();
+}
+function initGuide(){loadGuide();guideProjection=typeof THREE!=='undefined'&&!sceneUnavailable?new THREE.Vector3():null;for(const site of GUIDE_SITES){guideEl('site-'+site.id).onclick=()=>guideSelect(site.id);guideEl('pin-'+site.id).onclick=()=>guideSelect(site.id);guideEl('pin-'+site.id).hidden=true;}guideEl('guide-toggle').onclick=()=>{setGuideOpen(!guideOpen);if(guideOpen)guideEl('guide-close').focus();};guideEl('guide-close').onclick=()=>{setGuideOpen(false);guideEl('guide-toggle').focus();};guideEl('guide-visit').onclick=()=>{guideVisit();if(islandReady(guideSite.island)&&!guideProgress.passed.includes(guideSite.island))guideEl('guide-answer-0').focus();else guideEl('guide-focus').focus();};guideEl('guide-focus').onclick=()=>{if(!sceneUnavailable)selectView(guideSite.island);};for(let i=0;i<3;i++)guideEl('guide-answer-'+i).onclick=()=>{if(guideAnswer(i)){if(guideProgress.passed.length===3&&guideProgress.visited.length===6)guideEl('certificate-open').focus();else guideEl('site-'+guideSite.id).focus();}};guideEl('guide-reset').onclick=()=>{if(window.confirm('確定清除這個瀏覽器的探索與問答紀錄？'))guideReset();};renderGuide();}
+// 將真實世界座標投影為 HTML 按鈕；不攔截畫布拖曳，不增加 WebGL 繪製物件。
+// 只在導覽開啟時投影，超出畫面或重疊的標記隱藏；清單仍可使用。
+function updateGuidePins(){if(!guideOpen||!guideProjection||sceneUnavailable)return;const rect=renderer.domElement.getBoundingClientRect();const used=[];const panel=guideEl('guidePanel').getBoundingClientRect(),main=guideEl('mainPanel').getBoundingClientRect();for(const site of [guideSite,...GUIDE_SITES.filter(s=>s!==guideSite)]){const pin=guideEl('pin-'+site.id),p=guideProjection.set(...site.xyz).project(camera);const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2;const overlaps=r=>x+65>r.left&&x-65<r.right&&y+18>r.top&&y-18<r.bottom;const visible=Number.isFinite(x)&&Number.isFinite(y)&&p.z>=-1&&p.z<=1&&x>rect.left+65&&x<rect.right-65&&y>rect.top+20&&y<rect.bottom-20&&!overlaps(panel)&&!overlaps(main)&&!used.some(a=>Math.abs(a.x-x)<130&&Math.abs(a.y-y)<36);pin.hidden=!visible;if(visible){pin.style.left=x+'px';pin.style.top=y+'px';used.push({x,y});}}}
+
+</script>
+
+<!-- sketch.js：原始模組內嵌，避免漏傳檔案 -->
+<script>
+// p5.js 負責事件、時間與攝影機控制；Three.js 負責 3D 場景。
+let viewSize=50; // 題目指定的視角縮放變數，與透視攝影機 FOV 同步。
+let currentMode='day',autoMode=false,paused=false,elapsed=0; // 設定宣告共用狀態與設定所需參數。
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)); // 設定宣告共用狀態與設定所需參數。
+const mix=(a,b,t)=>a+(b-a)*t; // 設定宣告共用狀態與設定所需參數。
+const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // 設定宣告共用狀態與設定所需參數。
+const VIEW_LABELS={overview:'全景',forest:'森活島',living:'樂活島',art:'藝文島',top:'俯瞰',cinema:'電影運鏡',walk:'第一人稱',follow:'角色跟隨',orbit:'自由視角'}; // 設定宣告共用狀態與設定所需參數。
+const VIEW_PRESETS={overview:{x:0,z:0,az:Math.PI/6,el:Math.PI/4,d:83,fov:50},forest:{x:-24,z:0,az:.40,el:.69,d:35,fov:50},living:{x:0,z:0,az:.40,el:.69,d:35,fov:50},art:{x:24,z:0,az:.40,el:.69,d:35,fov:50},top:{x:0,z:0,az:0,el:Math.PI/2-.025,d:83,fov:50}}; // 設定宣告共用狀態與設定所需參數。
+let viewMode='overview',orbit={...VIEW_PRESETS.overview},walk={x:-30,z:2.85,yaw:Math.PI/2,pitch:0,fov:70}; // 設定宣告共用狀態與設定所需參數。
+let cinemaTime=0,cinemaZoom=50,pose=null,transition=null; // 設定宣告共用狀態與設定所需參數。
+let sceneUnavailable=false,renderDirty=true,lastRenderedPose=null,lastRenderedLight=null,lastRenderedRoute=null,pinTick=0,guideWasOpen=false; // 設定宣告共用狀態與設定所需參數。
+function setTextIfChanged(id,text){const el=document.getElementById(id);if(el.textContent!==text)el.textContent=text;} // 更新改變的文字。
+// 顯示真正例外，不再將所有場景建構問題一律歸因於 WebGL。
+function harborProbe(kind){try{const c=document.createElement('canvas'),gl=c.getContext(kind,{failIfMajorPerformanceCaveat:false});if(!gl)return '不可用';gl.getExtension('WEBGL_lose_context')?.loseContext();return '可用';}catch(e){return '錯誤：'+e.message;}}
+function harborDiagnostic(message,err){const panel=document.getElementById('diagnostics'),out=document.getElementById('diag-text');panel.hidden=false;panel.open=true;
+ const detail=[message,'Three.js：'+(window.THREE?.REVISION||'未載入'),'p5.js：'+(typeof window.p5==='function'?(window.p5.VERSION||'已載入'):'未載入'),'WebGL 2：'+harborProbe('webgl2'),'WebGL 1：'+harborProbe('webgl'),'渲染模式：'+harborRenderMode,'錯誤：'+(err?.message||message),err?.stack?.split('\n').slice(0,4).join('\n')||''].join('\n');out.textContent=detail;
+ document.getElementById('diag-copy').onclick=async()=>{try{await navigator.clipboard.writeText(detail);document.getElementById('diag-copy-status').textContent='已複製。';}catch{const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(out);selection.removeAllRanges();selection.addRange(range);document.getElementById('diag-copy-status').textContent='已選取文字，請按 Ctrl+C 複製。';}};
+}
+function showSceneFailure(message,err){harborDiagnostic(message,err);document.getElementById("boot-note").hidden=true;sceneUnavailable=true;clearInputs();const error=document.getElementById('error');error.textContent=message+'；仍可使用數學集章地圖、探索手冊及問答。';error.style.display='block';document.getElementById('retry-scene').hidden=false;document.getElementById('retry-scene').onclick=()=>location.reload();document.getElementById('controls').hidden=true;document.getElementById('player-controls').hidden=true;document.getElementById('pause').disabled=true;document.getElementById('guide-focus').disabled=true;document.getElementById('walkControls').hidden=true;document.getElementById('status').hidden=true;setTextIfChanged('period','文字導覽模式');if(renderer?.domElement?.style)renderer.domElement.style.display='none';for(const site of GUIDE_SITES)guideEl('pin-'+site.id).hidden=true; // 啟用錯誤備援。
+  if(!guideProjection&&!uxInitialized){initGuide();if(typeof initUX==='function')initUX();}if(typeof noLoop==='function')noLoop();} // 判斷啟用錯誤備援的條件。
+const pointers=new Map(),heldKeys=new Set(),heldTouch=new Map(); // 設定啟用錯誤備援所需參數。
+// 窄螢幕自動拉遠，維持三島完整構圖；第一人稱不使用距離補償。
+function orbitPose(o,aspect){const d=o.d*Math.max(1,1.42/Math.max(.15,aspect));const horizontal=d*Math.cos(o.el);return {x:o.x+horizontal*Math.sin(o.az),y:.8+d*Math.sin(o.el),z:o.z+horizontal*Math.cos(o.az),yaw:o.az+Math.PI,pitch:-o.el,fov:o.fov};} // 計算環繞視角。
+// 36 秒循環，採週期函數控制位置、角度及高度；無首尾跳接。
+function cinemaOrbit(t){const a=t*2*Math.PI/36;return {x:18*Math.sin(a),z:0,az:.48+.55*Math.sin(a+.45),el:.69+.15*Math.cos(a),d:66+9*Math.cos(a),fov:cinemaZoom};} // 計算電影運鏡。
+let followAz=.42,followEl=.65,followFov=60;
+function targetPose(){if(viewMode==='follow'&&player){const p=player.g.position;const d=innerWidth<600?11:9.5,h=d*Math.cos(followEl);return {x:p.x+h*Math.sin(followAz),y:p.y+1.1+d*Math.sin(followEl),z:p.z+h*Math.cos(followAz),yaw:followAz+Math.PI,pitch:-followEl,fov:followFov};}if(viewMode==='walk')return {x:walk.x,y:1.95,z:walk.z,yaw:walk.yaw,pitch:walk.pitch,fov:walk.fov};return orbitPose(viewMode==='cinema'?cinemaOrbit(cinemaTime):orbit,camera.aspect);} // 取得目標姿態。
+function interpolatePose(a,b,t,lift=0){const u=t*t*(3-2*t);return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)+lift*Math.sin(Math.PI*u),z:mix(a.z,b.z,u),yaw:a.yaw+angleDelta(a.yaw,b.yaw)*u,pitch:mix(a.pitch,b.pitch,u),fov:mix(a.fov,b.fov,u)};} // 插值攝影機姿態。
+function syncView(){for(const name of ['overview','forest','living','art','top','cinema','walk','follow'])document.getElementById('view-'+name).setAttribute('aria-pressed',String(viewMode===name));document.getElementById('walkControls').hidden=!['walk','follow'].includes(viewMode);document.getElementById('explore-hud').hidden=viewMode!=='follow';document.body.classList.toggle('explore-active',viewMode==='follow');document.getElementById('viewLabel').textContent=VIEW_LABELS[viewMode];document.getElementById('gestureHelp').textContent=viewMode==='follow'?'WASD／方向鍵操作角色 · E 互動':viewMode==='walk'?'拖曳看向四周 · WASD／方向鍵或下方方向按鈕移動':'左／右鍵或單指拖曳 · 滾輪／雙指捏合縮放';} // 同步視角介面。
+function selectView(mode,instant=false){if(!(mode in VIEW_LABELS)||mode==='orbit')return; // 設定視角轉場。
+  const previous=viewMode;heldKeys.clear();heldTouch.clear();pointers.clear();viewMode=mode; // 設定設定視角轉場所需參數。
+  if(mode==='follow'){if(!player)return;if(!playerMode)playerApply();}else if(mode==='cinema'){cinemaTime=0;cinemaZoom=50;}else if(mode==='walk'){walk={x:-30,z:2.85,yaw:Math.PI/2,pitch:0,fov:70};}else orbit={...VIEW_PRESETS[mode]}; // 判斷設定視角轉場的條件。
+  // 轉場從實際當前姿態開始；快速再次切換不會跳到舊終點。
+  transition=instant||!pose||(typeof uxReduced!=='undefined'&&uxReduced)?null:{from:{...pose},time:0,duration:1.6,lift:previous==='walk'||mode==='walk'?6:2};if(!transition)pose=targetPose();syncView();} // 設定視角轉場。
+function manualOrbit(){if(viewMode==='cinema'){orbit={...cinemaOrbit(cinemaTime)};viewMode='orbit';syncView();}else if(viewMode==='top'){viewMode='orbit';syncView();}} // 手動接管運鏡。
+function dragView(dx,dy){if(viewMode==='follow'){followAz-=dx*.006;followEl=clamp(followEl+dy*.006,.45,1.35);}else if(viewMode==='walk'){walk.yaw-=dx*.006;walk.pitch=clamp(walk.pitch+dy*.006,-1.05,1.05);}else{manualOrbit();orbit.az-=dx*.006;orbit.el=clamp(orbit.el+dy*.006,.18,1.545);}} // 拖曳調整角度。
+function zoomView(delta){if(viewMode==='follow')followFov=clamp(followFov+delta,50,100);else if(viewMode==='walk')walk.fov=clamp(walk.fov+delta,50,120);else if(viewMode==='cinema')cinemaZoom=clamp(cinemaZoom+delta,50,120);else orbit.fov=clamp(orbit.fov+delta,50,120);} // 調整視野。
+// 單指旋轉、雙指捏合；使用 Pointer Events 同時支援滑鼠及觸控。
+function pointerDown(e,el){if(e.pointerType==='mouse'&&e.button!==0&&e.button!==2)return;e.preventDefault();if(pointers.size>=2)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);} // 記錄指標。
+function pointerMove(e){if(!pointers.has(e.pointerId))return;e.preventDefault();const before=pointers.get(e.pointerId),next={x:e.clientX,y:e.clientY};if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(before.x-other.x,before.y-other.y),b=Math.hypot(next.x-other.x,next.y-other.y);if(a>8&&b>8)zoomView(-45*Math.log(b/a));}else dragView(next.x-before.x,next.y-before.y);pointers.set(e.pointerId,next);} // 處理拖曳與捏合。
+const KEY_DIRECTION={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}; // 設定處理拖曳與捏合所需參數。
+function moveWalk(dt){let forward=0,side=0;const actions=new Set([...Array.from(heldKeys,k=>KEY_DIRECTION[k]),...heldTouch.values()]);if(actions.has('forward'))forward++;if(actions.has('back'))forward--;if(actions.has('right'))side++;if(actions.has('left'))side--;const length=Math.hypot(forward,side);if(!length)return; // 計算第一人稱移動。
+  const speed=3.2*dt/length; // 第一人稱限於南側連續人行步道及橋面，避免踏入水域、建築區或自行車道。
+  walk.x=clamp(walk.x+speed*(forward*Math.sin(walk.yaw)-side*Math.cos(walk.yaw)),-32.7,32.7); // 計算第一人稱移動。
+  walk.z=clamp(walk.z+speed*(forward*Math.cos(walk.yaw)+side*Math.sin(walk.yaw)),2.35,3.35); // 計算第一人稱移動。
+} // 結束目前區塊。
+function clearInputs(){pointers.clear();heldKeys.clear();heldTouch.clear();} // 清除輸入狀態。
+function updateCamera(dt){if(viewMode==='cinema'&&!paused)cinemaTime=(cinemaTime+dt)%36;if(viewMode==='walk'&&!transition)moveWalk(dt);const target=targetPose(); // 更新攝影機。
+  if(transition){transition.time=Math.min(transition.duration,transition.time+dt);pose=interpolatePose(transition.from,target,transition.time/transition.duration,transition.lift);if(transition.time>=transition.duration){transition=null;pose=target;}} // 判斷更新攝影機的條件。
+  else pose=target; // 更新攝影機。
+  camera.position.set(pose.x,pose.y,pose.z);const h=Math.cos(pose.pitch);camera.lookAt(pose.x+h*Math.sin(pose.yaw),pose.y+Math.sin(pose.pitch),pose.z+h*Math.cos(pose.yaw));viewSize=pose.fov;if(camera.fov!==pose.fov){camera.fov=pose.fov;camera.updateProjectionMatrix();} // 更新攝影機。
+} // 結束目前區塊。
+function setup(){window.harborBootStarted=true;document.getElementById("boot-note").hidden=true;noCanvas();if(typeof THREE==='undefined'){showSceneFailure('Three.js 函式庫載入失敗');return;}try{makeScene();}catch(err){console.error(err);showSceneFailure('3D 初始化失敗',err);return;}if(typeof frameRate==='function')frameRate(sceneQuality.fps); // 初始化場景及操作事件。
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showSceneFailure('WebGL 顯示資源中斷，請重新載入以恢復 3D 場景');}); // 初始化場景及操作事件。
+  const el=renderer.domElement;el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('wheel',e=>{e.preventDefault();zoomView(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)*.045);},{passive:false}); // 設定初始化場景及操作事件所需參數。
+  el.addEventListener('pointerdown',e=>pointerDown(e,el));el.addEventListener('pointermove',pointerMove);for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>pointers.delete(e.pointerId)); // 初始化場景及操作事件。
+  for(const mode of Object.keys(VIEW_PRESETS).concat(['cinema','walk','follow']))document.getElementById('view-'+mode).onclick=()=>selectView(mode); // 逐一處理初始化場景及操作事件的項目。
+  for(const dir of ['forward','back','left','right']){const b=document.getElementById('move-'+dir);b.addEventListener('pointerdown',e=>{e.preventDefault();if(['walk','follow'].includes(viewMode)){heldTouch.set(e.pointerId,dir);b.setPointerCapture(e.pointerId);}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>heldTouch.delete(e.pointerId));} // 逐一處理初始化場景及操作事件的項目。
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['walk','follow'].includes(viewMode)&&k in KEY_DIRECTION&&!document.querySelector('dialog[open]')&&!guideOpen&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){e.preventDefault();heldKeys.add(k);}});window.addEventListener('keyup',e=>heldKeys.delete(e.key.toLowerCase()));window.addEventListener('blur',clearInputs);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInputs();}); // 初始化場景及操作事件。
+  for(const mode of LIGHT_ORDER)document.getElementById(mode).onclick=()=>chooseLight(mode); // 逐一處理初始化場景及操作事件的項目。
+  document.getElementById('auto').onclick=()=>{if(autoMode){chooseLight(LIGHT_ORDER[Math.round(lightPhase)%4]);}else{autoMode=true;setAutoLighting(true,currentMode);syncLightButtons();}}; // 初始化場景及操作事件。
+  document.getElementById('pause').onclick=()=>{paused=!paused;const b=document.getElementById('pause');b.textContent=paused?'繼續':'暫停';b.setAttribute('aria-pressed',String(paused));document.getElementById('clock').textContent=paused?'場景已暫停':'場景運行中';}; // 初始化場景及操作事件。
+  const routeButton=document.getElementById('routes');routeButton.onclick=()=>{const on=routeButton.getAttribute('aria-pressed')!=='true';showTrafficRoutes(on);routeButton.setAttribute('aria-pressed',String(on));document.getElementById('routeLegend').hidden=!on;}; // 設定初始化場景及操作事件所需參數。
+  document.getElementById('reset').onclick=()=>selectView('overview');selectView('overview',true);adjustFraming();updateCamera(0);animateScene(0);if(typeof initPlayer==='function')initPlayer();initGuide();if(typeof initUX==='function')initUX();initExplore(); // 初始化場景及操作事件。
+} // 結束目前區塊。
+function chooseLight(mode){if(typeof mode==='boolean')mode=mode?'night':'day';autoMode=false;currentMode=mode;selectLighting(mode,paused||(typeof uxReduced!=='undefined'&&uxReduced));syncLightButtons();} // 選擇光影時段。
+function syncLightButtons(){for(const mode of LIGHT_ORDER)document.getElementById(mode).setAttribute('aria-pressed',String(!autoMode&&currentMode===mode));document.getElementById('auto').setAttribute('aria-pressed',String(autoMode));document.getElementById('period').textContent=autoMode?'自動循環 '+autoTimeLabel():LIGHT_LABELS[currentMode];} // 同步時段介面。
+// 暫停且畫面未變更時，不送出重複繪製；背景分頁不推進動畫。
+function draw(){if(!renderer||sceneUnavailable||document.hidden)return;const dt=Math.max(0,Math.min(Number.isFinite(deltaTime)?deltaTime:0,100))/1000;if(!paused)elapsed+=dt;updateCamera(dt);updateLighting(dt,paused);if(autoMode)setTextIfChanged('period','自動循環 '+autoTimeLabel());if(!paused)animateScene(elapsed);if(!document.querySelector('dialog[open]')&&!guideOpen&&(!paused||viewMode==='follow'))updatePlayer(dt);updateExploreHUD();if(viewMode==='follow')updateCamera(0); // 更新動畫與按需繪製。
+  const poseChanged=!lastRenderedPose||Object.keys(pose).some(k=>Math.abs(pose[k]-lastRenderedPose[k])>1e-8);const lightChanged=lastRenderedLight!==lightCurrent;const routeChanged=lastRenderedRoute!==routeOverlay.visible; // 設定更新動畫與按需繪製所需參數。
+  if(!paused||renderDirty||poseChanged||lightChanged||routeChanged){try{renderer.render(scene,camera);}catch(err){console.error(err);showSceneFailure('3D 渲染發生錯誤',err);return;}lastRenderedPose={...pose};lastRenderedLight=lightCurrent;lastRenderedRoute=routeOverlay.visible;renderDirty=false;} // 判斷更新動畫與按需繪製的條件。
+  // 地標 DOM 投影最多約 10 次/秒，且只在導覽開啟時執行。
+  if(guideOpen){pinTick+=dt;if(!guideWasOpen||pinTick>=.1){updateGuidePins();pinTick=0;}}guideWasOpen=guideOpen;setTextIfChanged('fov','視角 '+Math.round(pose.fov)+'°'); // 判斷更新動畫與按需繪製的條件。
+} // 結束目前區塊。
+// 直式螢幕拉遠時，霧距與遠裁切面同步延伸，避免島嶼被霧完全遮住。
+function adjustFraming(){const factor=Math.max(1,1.42/Math.max(.15,camera.aspect));camera.far=350*factor;scene.fog.near=120*factor;scene.fog.far=260*factor;camera.updateProjectionMatrix();} // 調整畫面裁切及霧距。
+function windowResized(){if(!renderer||sceneUnavailable)return;camera.aspect=innerWidth/Math.max(1,innerHeight);adjustFraming();sizeRenderer();renderDirty=true;} // 更新視窗比例。
+
+</script>
+
+<!-- ux.js：原始模組內嵌，避免漏傳檔案 -->
+<script>
+// 第八階段：以原生 HTML 控制項提供低負擔操作與學習紀念證書。
+const UX_SEEN='harbor-help-seen-v1',UX_MOTION='harbor-reduced-motion-v1';
+let uxReduced=false,uxInitialized=false;
+const uxEl=id=>document.getElementById(id);
+function uxRead(key){try{return localStorage.getItem(key)}catch{return null}}
+function uxWrite(key,value){try{localStorage.setItem(key,value)}catch{}}
+function uxComplete(){return guideProgress.visited.length===6&&guideProgress.passed.length===3;}
+function uxRefresh(){uxEl('mini-progress').textContent=`學習 ${guideProgress.visited.length+guideProgress.passed.length}/9`;uxEl('certificate-open').disabled=!uxComplete();if(!uxComplete()&&uxEl('certificate-dialog').open)uxEl('certificate-dialog').close();}
+function uxMotion(on){uxReduced=!!on;uxEl('reduce-motion').setAttribute('aria-pressed',String(uxReduced));uxWrite(UX_MOTION,String(uxReduced));if(uxReduced&&!sceneUnavailable){if(!paused)uxEl('pause').click();if(viewMode==='cinema')selectView('overview',true);if(autoMode)chooseLight(LIGHT_ORDER[Math.round(lightPhase)%4]);if(transition)transition=null;selectLighting(currentMode,true);}}
+function uxOpenCertificate(){if(!uxComplete())return false;uxEl('certificate-date').textContent='證書產生日期：'+new Date().toLocaleDateString('zh-TW');uxEl('certificate-dialog').showModal();return true;}
+function initUX(){if(uxInitialized)return;uxInitialized=true;const help=uxEl('help-dialog'),cert=uxEl('certificate-dialog');
+ uxEl('help-open').onclick=()=>{clearInputs();help.showModal()};uxEl('help-close').onclick=()=>help.close();uxEl('help-start').onclick=()=>{help.close();setGuideOpen(true);uxEl('guide-close').focus()};help.addEventListener('close',()=>uxWrite(UX_SEEN,'1'));
+ uxEl('certificate-open').onclick=uxOpenCertificate;uxEl('certificate-close').onclick=()=>cert.close();uxEl('certificate-print').onclick=()=>{if(uxComplete()&&cert.open)window.print()};
+ for(const [id,dx,dy] of [['turn-left',-42,0],['turn-right',42,0],['tilt-up',0,-32],['tilt-down',0,32]])uxEl(id).onclick=()=>dragView(dx,dy);
+ uxEl('zoom-in').onclick=()=>zoomView(-8);uxEl('zoom-out').onclick=()=>zoomView(8);
+ // 原生按鈕可用 Enter / Space，為觸控長按提供單步替代。
+ for(const dir of ['forward','back','left','right'])uxEl('move-'+dir).onclick=e=>{if(e.detail===0&&viewMode==='walk'&&!transition){const key='ux-'+dir;heldTouch.set(key,dir);moveWalk(.15);heldTouch.delete(key)}};
+ uxEl('reduce-motion').onclick=()=>uxMotion(!uxReduced);const saved=uxRead(UX_MOTION);if(saved==='true'||(saved===null&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))uxMotion(true);
+ const canvas=renderer?.domElement;if(canvas&&!sceneUnavailable){canvas.tabIndex=0;canvas.setAttribute('aria-label','三島城市 3D 畫布；可使用場景設定按鈕或第一人稱方向鍵操作');canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!help.open&&!cert.open&&guideOpen){setGuideOpen(false);uxEl('guide-toggle').focus()}});
+ uxRefresh();if(uxRead(UX_SEEN)!=='1')help.showModal();
+}
+
+</script>
+<script>
+
+// 五個集章點：以三島座標及獨立平面地圖提供相同題目。
+const STAMP_SITES=[
+ {name:'森活水景',xyz:[-24,2.9,6.65],map:[18,72],q:'噴泉每分鐘循環 12 公升水，5 分鐘共循環多少公升？',opts:['17 公升','48 公升','60 公升','72 公升'],answer:2,why:'12 × 5 = 60 公升。'},
+ {name:'森活樹林',xyz:[-24,3.5,-6.7],map:[18,27],q:'樹林有 24 棵樹，其中 1/4 是紫色樹，共有幾棵紫色樹？',opts:['6 棵','8 棵','12 棵','18 棵'],answer:0,why:'24 ÷ 4 = 6 棵。'},
+ {name:'樂活街屋',xyz:[-3.1,5.4,-6.65],map:[50,27],q:'一塊長 8 公尺、寬 5 公尺的廣場，面積是多少平方公尺？',opts:['13','26','35','40'],answer:3,why:'長 × 寬 = 8 × 5 = 40 平方公尺。'},
+ {name:'通行橋',xyz:[12,1.75,0],map:[66,50],q:'自行車以每分鐘 120 公尺的速度行進，3 分鐘走了多少公尺？',opts:['240','360','420','480'],answer:1,why:'120 × 3 = 360 公尺。'},
+ {name:'藝文廣場',xyz:[24,2.1,6.6],map:[82,72],q:'藝文活動原有 80 位參加者，增加 25% 後共有多少位？',opts:['85 位','95 位','100 位','105 位'],answer:2,why:'80 × 25% = 20，80 + 20 = 100 位。'}
+];
+// 進度只記錄答對的點；與原有永續導覽及證書分開。
+const STAMP_KEY='harbor-math-stamps-v1';
+const stampEl=id=>document.getElementById(id);
+let stampDone=new Set(),stampCurrent=0,stampVector=null,stampLast=0,stampReturn=null;
+try{const saved=JSON.parse(localStorage.getItem(STAMP_KEY)||'[]');if(Array.isArray(saved))stampDone=new Set(saved.filter(n=>Number.isInteger(n)&&n>=0&&n<5));}catch(e){}
+function stampSave(){try{localStorage.setItem(STAMP_KEY,JSON.stringify([...stampDone]));}catch(e){}}
+function stampRender(){stampEl('stamp-count').textContent=stampDone.size+'/5';stampEl('stamp-complete').hidden=stampDone.size!==5;for(let i=0;i<5;i++){const done=stampDone.has(i),site=STAMP_SITES[i];const check=stampEl('stamp-check-'+i);check.textContent=done?'✓':String(i+1);check.classList.toggle('done',done);check.setAttribute('aria-label',site.name+(done?'已答對':'尚未答對'));for(const prefix of ['stamp-map-','stamp-world-']){const b=stampEl(prefix+i);b.classList.toggle('done',done);b.textContent=done?'✓':String(i+1);b.setAttribute('aria-label',`${i+1} ${site.name}，${done?'已答對':'尚未答對'}`);}}}
+function stampShow(i){clearInputs();stampCurrent=i;stampReturn=document.activeElement;const site=STAMP_SITES[i],done=stampDone.has(i);stampEl('stamp-title').textContent=`第 ${i+1} 站｜${site.name}`;stampEl('stamp-question').textContent=site.q;const feedback=stampEl('stamp-feedback');feedback.textContent=done?'✓ 已完成！'+site.why:'';feedback.className=done?'right':'';stampEl('stamp-back').hidden=!done;const options=stampEl('stamp-options');options.replaceChildren();site.opts.forEach((option,j)=>{const b=document.createElement('button');b.type='button';b.textContent='ABCD'[j]+'. '+option;b.disabled=done;b.classList.toggle('right',done&&j===site.answer);b.onclick=()=>stampAnswer(j,b);options.append(b);});const d=stampEl('stamp-dialog');if(!d.open)d.showModal();}
+function stampAnswer(j,b){if(stampDone.has(stampCurrent))return;const site=STAMP_SITES[stampCurrent],feedback=stampEl('stamp-feedback');if(j!==site.answer){b.classList.add('wrong');b.textContent='✗ '+'ABCD'[j]+'. '+site.opts[j];feedback.className='wrong';feedback.textContent='✗ 答錯了，再試一次！';return;}stampDone.add(stampCurrent);stampSave();stampRender();b.classList.add('right');feedback.className='right';feedback.textContent='✓ 答對了！'+site.why+(stampDone.size===5?' 恭喜，全部集章完成！':'');for(const option of stampEl('stamp-options').children)option.disabled=true;stampEl('stamp-back').hidden=false;stampEl('stamp-back').focus();}
+// DOM 地標不增加 WebGL 模型數量；每 100 毫秒重新投影。
+function stampProject(){const now=performance.now();if(now-stampLast<100)return;stampLast=now;const available=typeof THREE!=='undefined'&&typeof renderer!=='undefined'&&renderer&&camera&&!sceneUnavailable&&!guideOpen&&(stampEl('stamp-map-panel').open||viewMode==='follow');const r=available?renderer.domElement.getBoundingClientRect():null;const panel=stampEl('mainPanel').getBoundingClientRect(),status=stampEl('status').getBoundingClientRect();const used=[];for(let i=0;i<5;i++){const b=stampEl('stamp-world-'+i);if(!available){b.hidden=true;continue;}stampVector=stampVector||new THREE.Vector3();const p=stampVector.set(...STAMP_SITES[i].xyz).project(camera);const x=r.left+(p.x+1)*r.width/2,y=r.top+(1-p.y)*r.height/2;const overlaps=a=>x+20>a.left&&x-20<a.right&&y+20>a.top&&y-20<a.bottom;const visible=Number.isFinite(x)&&Number.isFinite(y)&&p.z>=-1&&p.z<=1&&x>r.left+22&&x<r.right-22&&y>r.top+22&&y<r.bottom-22&&!overlaps(panel)&&!overlaps(status)&&!used.some(a=>Math.hypot(x-a.x,y-a.y)<42);b.hidden=!visible;if(visible){b.style.left=x+'px';b.style.top=y+'px';used.push({x,y});}}}
+// 不依賴 Three.js 或 p5.js，初始化失敗仍能完成數學集章。
+for(let i=0;i<5;i++){const site=STAMP_SITES[i],check=document.createElement('span');check.id='stamp-check-'+i;stampEl('stamp-checks').append(check);for(const [prefix,parent] of [['stamp-map-','stamp-map'],['stamp-world-','stamp-world-pins']]){const b=document.createElement('button');b.type='button';b.id=prefix+i;b.className='stamp-pin'+(parent==='stamp-world-pins'?' stamp-world':'');if(parent==='stamp-map'){b.style.left=site.map[0]+'%';b.style.top=site.map[1]+'%';}else b.hidden=true;b.onclick=()=>stampShow(i);stampEl(parent).append(b);}}
+stampEl('stamp-close').onclick=stampEl('stamp-back').onclick=()=>stampEl('stamp-dialog').close();stampEl('stamp-dialog').addEventListener('close',()=>stampReturn?.focus());stampEl('stamp-reset').onclick=()=>{if(confirm('確定重新開始五個數學集章點？')){stampDone.clear();stampSave();stampRender();}};stampRender();
+// 獨立定時器讓暫停場景及 WebGL 備援時的地標狀態也能同步。
+setInterval(stampProject,100);
+
+</script>
+<script>
+// Canvas 2D 軟體三維投影器：不依賴 WebGL，沿用原有世界座標與模型資料。
+window.HarborCPU=(()=>{
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1));
+class Vector3{constructor(x=0,y=0,z=0){this.set(x,y,z)}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}arr(){return [this.x,this.y,this.z]}project(c){const p=c.coords(this.arr()),f=1/Math.tan(c.fov*Math.PI/360);return this.set(p[0]*f/(p[2]*c.aspect),p[1]*f/p[2],p[2]>.08?0:2)}}
+class Color{constructor(n=0xffffff){this.setHex(n)}setHex(n){this.n=Number(n)||0;return this}}
+class Object3D{constructor(){this.position=new Vector3();this.rotation=new Vector3();this.scale=new Vector3(1,1,1);this.children=[];this.visible=true}add(...a){this.children.push(...a)}updateMatrix(){this.matrix={position:this.position.arr(),rotation:this.rotation.arr(),scale:this.scale.arr()}}}
+class Mesh extends Object3D{constructor(g,m){super();this.geometry=g;this.material=m}}
+class InstancedMesh extends Mesh{constructor(g,m,n){super(g,m);this.count=n;this.matrices=[];this.instanceMatrix={setUsage(){}}}setMatrixAt(i,m){this.matrices[i]=m}}
+class Material{constructor(o={}){Object.assign(this,o);this.color=new Color(o.color??0xffffff);this.opacity=o.opacity??1}}
+class MeshBasicMaterial extends Material{constructor(o){super(o);this.unlit=true}}
+class Light extends Object3D{constructor(c,i){super();this.color=new Color(c);this.intensity=i;this.shadow={mapSize:{set(){}},camera:{updateProjectionMatrix(){}}}}}
+class HemisphereLight extends Light{constructor(c,g,i){super(c,i);this.groundColor=new Color(g)}}
+class Camera extends Object3D{constructor(fov,aspect,near,far){super();Object.assign(this,{fov,aspect,near,far});this.lookAt(0,0,-1)}updateProjectionMatrix(){}lookAt(x,y,z){this.fwd=unit(sub([x,y,z],this.position.arr()));this.right=unit(cross(this.fwd,[0,1,0]));this.up=cross(this.right,this.fwd)}coords(p){const d=sub(p,this.position.arr());return [dot(d,this.right),dot(d,this.up),dot(d,this.fwd)]}}
+class Raycaster{setFromCamera(p,c){const f=Math.tan(c.fov*Math.PI/360),v=unit(add(c.fwd,add(mul(c.right,p.x*f*c.aspect),mul(c.up,p.y*f))));this.ray={origin:c.position,direction:new Vector3(...v)}}}
+class CanvasTexture{constructor(image){this.image=image;this.repeat={set:(x,y)=>{this.repeatX=x;this.repeatY=y}}}}
+class Geo{constructor(v,f){this.v=v;this.f=f}}
+class BoxGeometry extends Geo{constructor(w,h,d){const v=[],f=[];const dims=[w,h,d];for(let axis=0;axis<3;axis++){const u=(axis+1)%3,k=(axis+2)%3;for(const side of [-1,1]){const nu=Math.max(1,Math.ceil(dims[u]/2)),nv=Math.max(1,Math.ceil(dims[k]/2));for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const pts=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>{const p=[0,0,0];p[axis]=side*dims[axis]/2;p[u]=(a/nu-.5)*dims[u];p[k]=(b/nv-.5)*dims[k];return p});const n=v.length;v.push(...pts);f.push(side>0?[n,n+1,n+2,n+3]:[n+3,n+2,n+1,n]);}}}super(v,f)}}
+class PlaneGeometry extends Geo{constructor(w,h){super([[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],[[0,1,2,3]])}}
+class CylinderGeometry extends Geo{constructor(a,b,h,n=10){n=Math.min(n,10);const v=[],f=[];for(const [r,y] of [[b,-h/2],[a,h/2]])for(let i=0;i<n;i++){const t=i*2*Math.PI/n;v.push([r*Math.cos(t),y,r*Math.sin(t)])}f.push(Array.from({length:n},(_,i)=>i),Array.from({length:n},(_,i)=>2*n-1-i));for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,i+n,j+n,j])}super(v,f)}}
+class IcosahedronGeometry extends Geo{constructor(r){const t=(1+Math.sqrt(5))/2;const v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(p=>mul(unit(p),r));super(v,[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]])}}
+class TorusGeometry extends Geo{constructor(r,tube,radial=8,segments=24){const n=Math.min(segments,24),m=Math.min(radial,5),v=[],f=[];for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*2*Math.PI/n,b=j*2*Math.PI/m;v.push([(r+tube*Math.cos(b))*Math.cos(a),(r+tube*Math.cos(b))*Math.sin(a),tube*Math.sin(b)])}for(let i=0;i<n;i++)for(let j=0;j<m;j++)f.push([i*m+j,((i+1)%n)*m+j,((i+1)%n)*m+(j+1)%m,i*m+(j+1)%m]);super(v,f)}}
+// 將物件的局部座標依照縮放、旋轉、平移轉換至世界空間。
+function matrix(p,r,s){const [x,y,z]=r,[a,b,c]=[Math.cos(x),Math.cos(y),Math.cos(z)],[d,e,f]=[Math.sin(x),Math.sin(y),Math.sin(z)];return [[b*c*s[0],-b*f*s[1],e*s[2],p[0]],[(a*f+d*e*c)*s[0],(a*c-d*e*f)*s[1],-d*b*s[2],p[1]],[(d*f-a*e*c)*s[0],(d*c+a*e*f)*s[1],a*b*s[2],p[2]]]}
+const I=matrix([0,0,0],[0,0,0],[1,1,1]);function compose(a,b){return a.map(row=>[0,1,2,3].map(j=>row[0]*b[0][j]+row[1]*b[1][j]+row[2]*b[2][j]+(j===3?row[3]:0)))}function transform(m,v){return m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3])}
+function clip(ps,near=.10){const out=[];for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],aa=a[2]>=near,bb=b[2]>=near;if(aa)out.push(a);if(aa!==bb)out.push(add(a,mul(sub(b,a),(near-a[2])/(b[2]-a[2]))))}return out}
+function css(n,k=1,em=0){const arr=[16,8,0].map(s=>Math.min(255,Math.max(0,Math.round(((n>>s)&255)*k+em))));return `rgb(${arr.join(',')})`}
+class Renderer{constructor(){this.domElement=document.createElement('canvas');this.domElement.id='harbor-cpu-canvas';this.ctx=this.domElement.getContext('2d',{alpha:false});if(!this.ctx)throw Error('Canvas 2D 不可用');this.shadowMap={};this.ratio=1;this.info={render:{faces:0,frames:0}}}setPixelRatio(r){this.ratio=Math.min(.9,r)}setSize(w,h){this.domElement.width=Math.max(1,Math.round(w*this.ratio));this.domElement.height=Math.max(1,Math.round(h*this.ratio));this.domElement.style.width=w+'px';this.domElement.style.height=h+'px'}render(scene,camera){const g=this.ctx,W=this.domElement.width,H=this.domElement.height,F=H/2/Math.tan(camera.fov*Math.PI/360),faces=[];const env=typeof lightCurrent!=='undefined'&&lightCurrent?lightCurrent: {sky:0xcfe5e8,water:0x79b9cc,direct:2.5,ambient:2,x:-32,y:50,z:35};const sunlight=unit([env.x,env.y,env.z]);const project=p=>[W/2+p[0]*F/p[2],H/2-p[1]*F/p[2]];g.globalAlpha=1;g.fillStyle=css(camera.fwd[1]<-.2?env.water:env.sky);g.fillRect(0,0,W,H);
+// 水面先鋪底，之後以相同世界座標畫出原本模型及波紋。
+const waterPoly=clip([[-110,-.475,-100],[-110,-.475,100],[110,-.475,100],[110,-.475,-100]].map(p=>camera.coords(p)));if(waterPoly.length>=3){g.fillStyle=css(env.water);g.beginPath();waterPoly.map(project).forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
+function mesh(n,m){if(n===water)return;const geo=n.geometry,mat=n.material,world=geo.v.map(v=>transform(m,v)),view=world.map(v=>camera.coords(v));for(const face of geo.f){const vs=face.map(i=>world[i]),normal=unit(cross(sub(vs[1],vs[0]),sub(vs[2],vs[0])));if(!mat.map&&dot(normal,sub(camera.position.arr(),vs[0]))<=0)continue;const v=clip(face.map(i=>view[i]));if(v.length<3)continue;const points=v.map(project);if(points.every(p=>p[0]<0)||points.every(p=>p[0]>W)||points.every(p=>p[1]<0)||points.every(p=>p[1]>H))continue;const depth=v.reduce((s,p)=>s+p[2],0)/v.length;const shade=mat.unlit?1:Math.min(1.18,.34+env.ambient*.25+Math.max(0,dot(normal,sunlight))*env.direct*.15);faces.push({points,depth,mat,shade,texture:mat.map});}}
+function walk(n,parent){if(n.visible===false)return;const m=compose(parent,matrix(n.position.arr(),n.rotation.arr(),n.scale.arr()));if(n.geometry){if(n instanceof InstancedMesh){for(const a of n.matrices){if(a)mesh(n,compose(m,matrix(a.position,a.rotation,a.scale)))}}else mesh(n,m)}for(const child of n.children)walk(child,m)}walk(scene,I);faces.sort((a,b)=>b.depth-a.depth);for(const f of faces){const p=f.points;g.globalAlpha=f.mat.opacity??1;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=css(f.mat.color.n,f.shade,Math.min(95,(f.mat.emissiveIntensity||0)*40));g.fill();if(!f.texture&&g.globalAlpha===1){g.strokeStyle=g.fillStyle;g.lineWidth=.55;g.stroke()}if(f.texture&&p.length===4){g.save();g.clip();const im=f.texture.image;const [a,b,c,d]=p;g.setTransform((b[0]-a[0])/im.width,(b[1]-a[1])/im.width,(d[0]-a[0])/im.height,(d[1]-a[1])/im.height,a[0],a[1]);if(f.texture.repeatX){const k=f.texture.repeatX;for(let i=0;i<k;i++)g.drawImage(im,i*im.width/k,0,im.width/k,im.height)}else {g.translate(0,im.height);g.scale(1,-1);g.drawImage(im,0,0)}g.restore()}}g.globalAlpha=1;if(typeof playerMode!=='undefined'&&playerMode&&player?.g?.visible){const v=camera.coords([player.g.position.x,player.g.position.y+1.65,player.g.position.z]);if(v[2]>.1){const [x,y]=project(v);g.font='bold 13px sans-serif';g.textAlign='center';g.textBaseline='bottom';const w=g.measureText(player.name).width+14;g.fillStyle='#214b4b';g.fillRect(x-w/2,y-19,w,20);g.fillStyle='#fff';g.fillText(player.name,x,y-2);}}this.info.render.faces=faces.length;this.info.render.frames++;}}
+return {Vector3,Color,Object3D,Group:Object3D,Scene:Object3D,Mesh,InstancedMesh,MeshStandardMaterial:Material,MeshBasicMaterial,DirectionalLight:Light,PointLight:Light,HemisphereLight,PerspectiveCamera:Camera,Raycaster,CanvasTexture,BoxGeometry,PlaneGeometry,CylinderGeometry,IcosahedronGeometry,TorusGeometry,Fog:class{constructor(c,n,f){this.color=new Color(c);this.near=n;this.far=f}},WebGLRenderer:Renderer,REVISION:'CPU software renderer',DoubleSide:2};})();
+
+// 角色探索：鍵盤／觸控移動、攝影機跟隨、近距離互動沿用原有碰撞。
+function moveControlledPlayer(dt){
+ const actions=new Set([...Array.from(heldKeys,k=>KEY_DIRECTION[k]),...heldTouch.values()]);
+ const f=Number(actions.has('forward'))-Number(actions.has('back')),r=Number(actions.has('right'))-Number(actions.has('left'));if(!f&&!r)return false;
+ playerPath=[];const yaw=followAz+Math.PI,n=Math.hypot(f,r),dx=(f*Math.sin(yaw)-r*Math.cos(yaw))/n,dz=(f*Math.cos(yaw)+r*Math.sin(yaw))/n;const p=player.g.position;let moved=0,budget=3.4*dt;
+ while(budget>1e-6){const step=Math.min(.10,budget);let nx=p.x+dx*step,nz=p.z+dz*step;const ok=(x,z)=>playerSegmentOK(p,{x,z})&&playerDynamicOK(x,z);if(!ok(nx,nz)){if(Math.abs(dx)>1e-6&&ok(nx,p.z))nz=p.z;else if(Math.abs(dz)>1e-6&&ok(p.x,nz))nx=p.x;else break;}moved+=Math.hypot(nx-p.x,nz-p.z);p.set(nx,.40,nz);budget-=step;}
+ if(moved){player.g.rotation.y=-Math.atan2(dz,dx);playerTravel+=moved;renderDirty=true;}for(let i=0;i<2;i++){const a=moved?Math.sin(playerTravel*10+i*Math.PI)*.36:0;player.legs[i].rotation.z=a;player.arms[i].rotation.z=-a;}return true;
+}
+let nearStamp=-1,lastExploreText='';
+function updateExploreHUD(){if(viewMode!=='follow'||!player)return;const p=player.g.position;const distances=STAMP_SITES.map((s,i)=>({i,d:Math.hypot(p.x-s.xyz[0],p.z-s.xyz[2])})).sort((a,b)=>a.d-b.d),near=distances[0];nearStamp=near.d<=3.8?near.i:-1;const next=distances.find(s=>!stampDone.has(s.i));const island=Math.abs(p.z)<=3.5&&[-12,12].some(x=>Math.abs(p.x-x)<2.2)?'通行橋':p.x<-12?'森活島':p.x>12?'藝文島':'樂活島';const loc=island+' · '+player.name;setTextIfChanged('explore-location',loc);setTextIfChanged('explore-hint',nearStamp>=0?'已靠近 '+STAMP_SITES[nearStamp].name+'，按 E 或互動鍵':next?'下一站：'+STAMP_SITES[next.i].name+'（約 '+Math.ceil(next.d)+' 公尺）':'五站完成！自由探索');const b=document.getElementById('explore-interact');b.disabled=nearStamp<0;setTextIfChanged('explore-interact',nearStamp>=0?'E｜'+(stampDone.has(nearStamp)?'查看集章':'開始答題'):'靠近集章點');document.getElementById('explore-next').disabled=!next;}
+function exploreInteract(){if(nearStamp>=0&&!document.querySelector('dialog[open]')){clearInputs();playerPath=[];stampShow(nearStamp);}}
+function exploreNext(){if(!playerMode)return;const p=player.g.position;const s=STAMP_SITES.map((s,i)=>({s,i,d:Math.hypot(p.x-s.xyz[0],p.z-s.xyz[2])})).filter(a=>!stampDone.has(a.i)).sort((a,b)=>a.d-b.d)[0];if(!s)return;const [x,,z]=s.s.xyz,candidates=[];for(const radius of [1.6,2.3,3,3.6])for(let i=0;i<16;i++){const a=i*Math.PI/8,q={x:x+radius*Math.cos(a),z:z+radius*Math.sin(a)};if(playerStaticOK(q.x,q.z))candidates.push(q);}candidates.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));for(const q of candidates.slice(0,16)){if(playerGoal(q.x,q.z)){document.getElementById('explore-hint').textContent='前往 '+s.s.name;return;}}playerMessage('找不到安全路線，請自行移動。');}
+function startExplore(){if(sceneUnavailable||!player)return;playerApply();document.getElementById('stamp-map-panel').open=false;document.getElementById('controls').open=false;document.getElementById('player-controls').open=false;selectView('follow',true);document.getElementById('explore-start').textContent='回到角色探索';updateExploreHUD();}
+function initExplore(){document.getElementById('explore-start').onclick=startExplore;document.getElementById('explore-interact').onclick=exploreInteract;document.getElementById('explore-next').onclick=exploreNext;document.getElementById('explore-overview').onclick=()=>{selectView('overview');document.getElementById('stamp-map-panel').open=true;};window.addEventListener('keydown',e=>{if(viewMode==='follow'&&e.key.toLowerCase()==='e'&&!e.repeat&&!guideOpen&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){e.preventDefault();exploreInteract();}});for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',clearInputs);startExplore();}
+// 原始 Three.js 管線與 CPU 備援共用場景；避免 p5 全域模式覆寫同名函式。
+(async function(){
+const note=document.getElementById('boot-note');const forceCPU=new URLSearchParams(location.search).get('cpu')==='1';
+window.noCanvas=()=>{};window.noLoop=()=>{};window.frameRate=()=>{};window.deltaTime=16;
+const nativeSetup=setup,nativeDraw=draw,nativeResize=windowResized;
+const cpuMode=()=>{window.THREE=window.HarborCPU;};
+function hasGL(){try{const c=document.createElement('canvas');const gl=c.getContext('webgl2')||c.getContext('webgl');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
+async function load(urls,check){for(const url of urls){if(check())return true;const ok=await new Promise(resolve=>{const t=document.createElement('script');let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);if(!v)t.remove();resolve(v)};const timer=setTimeout(()=>finish(false),1800);t.onload=()=>finish(check());t.onerror=()=>finish(false);t.src=url;document.head.append(t)});if(ok)return true}return false}
+let real=false;if(!forceCPU&&hasGL()){note.textContent='正在載入 Three.js…';real=await load(['./three.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'],()=>typeof window.THREE?.WebGLRenderer==='function');}
+if(!real)cpuMode();
+try{nativeSetup();if(sceneUnavailable)throw Error('原始場景初始化失敗');}catch(err){if(real){const u=new URL(location.href);u.searchParams.set('cpu','1');location.replace(u.href);return;}showSceneFailure('相容模式初始化失敗',err);return;}
+const cpu=!real;harborRenderMode=cpu?'CPU 軟體三維投影':'Three.js WebGL';const badge=document.createElement('p');badge.id='engine-mode';badge.style.cssText='font-size:.75rem;color:#36665a;margin:4px 0';badge.textContent=cpu?'相容模式｜CPU 三維場景（不需 WebGL）':'標準模式｜Three.js WebGL';document.getElementById('stamp-progress-row').before(badge);
+// p5 使用 instance mode，不污染既有全域 Three.js 模型函式。若無法載入則用原生動畫迴圈。
+let previous=performance.now(),last=0;function tick(now){if(now-last>=(cpu?66:1000/sceneQuality.fps)){window.deltaTime=Math.min(100,now-previous);previous=now;last=now;try{nativeDraw()}catch(err){console.error(err);if(real){const u=new URL(location.href);u.searchParams.set('cpu','1');location.replace(u.href);return;}showSceneFailure('相容模式繪圖失敗',err);return;}if(real&&sceneUnavailable){const u=new URL(location.href);u.searchParams.set('cpu','1');location.replace(u.href);return;}}requestAnimationFrame(tick)}
+window.addEventListener('resize',nativeResize);
+if(real){
+ // p5 全域函式會和場景的 box、model 同名；以 instance mode 驅動原程式。
+ window.setup=undefined;window.draw=undefined;window.windowResized=undefined;
+ const loaded=await load(['./p5.min.js','https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js','https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js'],()=>typeof window.p5==='function');
+ if(loaded){try{new window.p5(p=>{p.setup=()=>{p.noCanvas();p.frameRate(sceneQuality.fps)};p.draw=()=>{window.deltaTime=p.deltaTime;try{nativeDraw()}catch(e){console.error(e);sceneUnavailable=true}if(sceneUnavailable){p.noLoop();const u=new URL(location.href);u.searchParams.set('cpu','1');location.replace(u.href)}}});badge.textContent='標準模式｜Three.js + p5.js';return}catch(e){console.warn(e)}}
+ badge.textContent='標準模式｜Three.js（原生動畫迴圈）';
+}
+requestAnimationFrame(tick);
+
+})();
+</script></body></html>
